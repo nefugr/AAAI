@@ -1,0 +1,41 @@
+# Work log
+
+Chronological record of what was built/changed, so anyone (or a future agent) can see the
+state and decisions. Newest first.
+
+## Attack robustness subsystem (this phase)
+- Built `attacks/` — a self-contained attack-evaluation subsystem (see `attacks/README.md`).
+- **Attacks implemented**: `paraphrase` and `polish`, applied to the AI text via GPT
+  (`gpt-4o-mini`, 云雾/yunwu API; key in gitignored `attacks/.env`). Generated attacked TEST
+  data for all 16 splits (`data/attacks/<attack>/<split>/test.jsonl`; `rewritten_clean` keeps
+  the pre-attack AI text for audit).
+  - Not implemented (missing deps in this env): perturbation (TextAttack not installed),
+    DIPPER (model not downloaded), back-translation (needs selenium). Documented as future.
+- **Scope decision**: attack tasks = the 4 `within_domain` tasks (in-domain robustness:
+  clean train → attacked test). 4 domains × 2 attacks = 8 attack tasks × 6 methods — a
+  focused, interpretable set rather than all 52 tasks.
+- **Method handling** on attacks: zero-shot reuse clean train scores + score attacked test;
+  RepreGuard/RoBERTa run their wrappers on the attack task; RIDR recomposes train from clean
+  caches + test from `data/caches_attack/<attack>` (attacked text re-rewritten + extracted).
+- **Metrics**: same uniform protocol; F1 threshold from CLEAN train applied to ATTACKED test.
+- **Outputs**: `results/attack/<attack>/<method>/<task>/*_scores.jsonl` (per-sample) and
+  `results/tables/{attack_robustness.md, attack_per_cell.csv}`.
+- Master driver: `bash attacks/run_all_attacks.sh` (tasks → RIDR attack caches → eval →
+  aggregate).
+
+## Moved to /ssd/guorui/AAAI (this folder)
+- This benchmark is a copy of the original; made it portable and removed EMNLP markers:
+  - Fixed the one functional hardcoded path (`methods/zeroshot/score_all.py` BENCH/BL → relative).
+  - Renamed `run_repreguard_emnlp.py`→`run_repreguard.py`, `run_roberta_emnlp.py`→`run_roberta.py`
+    and updated their callers.
+  - Cleaned "EMNLP"/"EMNLP26" text from docstrings, README, AGENTS (left upstream RepreGuard's
+    own paper attribution).
+
+## Benchmark state (see README.md / AGENTS.md)
+- 6 methods (RIDR, RepreGuard[adapter], RoBERTa, Binoculars, Fast-DetectGPT, LastDE++), 52
+  clean tasks, uniform metrics from raw per-sample scores.
+- Clean headline (44/52-balanced): RIDR 0.9789 / 0.9151 / 0.9344 — #1 on AUC / TPR@5% / F1.
+- RepreGuard uses the **adapter** implementation (batched scoring); the pristine upstream repo
+  (one-at-a-time scoring) gave higher numbers and was **not** used (per decision).
+- Zero-shot F1 uses the **train-best-F1** threshold (not each method's official threshold) —
+  fair, no-test-leakage, uniform protocol.

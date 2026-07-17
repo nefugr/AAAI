@@ -1,0 +1,65 @@
+{
+  "experiment": "within_domain_arxiv",
+  "train_file": "/ssd/guorui/AAAI/detection_benchmark/data/composed/within_domain_arxiv/train.jsonl",
+  "test_file": "/ssd/guorui/AAAI/detection_benchmark/data/composed/within_domain_arxiv/test.jsonl",
+  "model_name": "roberta-base",
+  "model_dir": "/ssd/guorui/AAAI/detection_benchmark/results/attack/prompt_few_shot/roberta/within_domain_arxiv/_established/within_domain_arxiv/model",
+  "local_model_dir": "/ssd/guorui/AAAI/detection_benchmark/results/attack/prompt_few_shot/roberta/within_domain_arxiv/_established/within_domain_arxiv/model",
+  "model_source_experiment": "within_domain_arxiv",
+  "reused_model": false,
+  "train_pairs": 2240,
+  "test_pairs": 560,
+  "train_texts": 4480,
+  "fit_texts": 3584,
+  "validation_texts": 896,
+  "test_texts": 1120,
+  "num_train_texts": 4480,
+  "num_test_texts": 1120,
+  "score_direction": "ai_score = P(llm)",
+  "optimal_threshold_metrics": {
+    "AUC": 1.0,
+    "F1": 1.0,
+    "ACC": 1.0,
+    "TPR@5%FPR": 1.0,
+    "threshold": 0.5777702331542969
+  },
+  "train_threshold_metrics": {
+    "AUC": 1.0,
+    "F1": 1.0,
+    "ACC": 1.0,
+    "TPR@5%FPR": 1.0,
+    "threshold": 0.48216062784194946
+  },
+  "train_best_f1_threshold_metrics": {
+    "AUC": 1.0,
+    "F1": 1.0,
+    "ACC": 1.0,
+    "TPR@5%FPR": 1.0,
+    "threshold": 0.48216062784194946
+  },
+  "thresholds": {
+    "test_optimal_threshold": 0.5777702331542969,
+    "train_optimal_threshold": 0.48216062784194946,
+    "train_best_f1_threshold": 0.48216062784194946
+  },
+  "detectrl_like_optimal_metrics": {
+    "roc_auc": 1.0,
+    "optimal_threshold": 0.5777702331542969,
+    "conf_matrix": [
+      [
+        560,
+        0
+      ],
+      [
+        0,
+        560
+      ]
+    ],
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "accuracy": 1.0,
+    "tpr_at_fpr_0_01": 1.0,
+    "TPR@5%FPR": 1.0
+  }
+}

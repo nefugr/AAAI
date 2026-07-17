@@ -1,0 +1,23 @@
+{
+  "mode": "cross_model",
+  "train_domains": [
+    "arxiv",
+    "xsum",
+    "writing",
+    "yelp_review"
+  ],
+  "train_models": [
+    "gpt"
+  ],
+  "test_domains": [
+    "arxiv",
+    "xsum",
+    "writing",
+    "yelp_review"
+  ],
+  "test_models": [
+    "qwen"
+  ],
+  "train_size": 2240,
+  "test_size": 560
+}

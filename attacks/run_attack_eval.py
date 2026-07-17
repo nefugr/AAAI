@@ -1,0 +1,97 @@
+#!/usr/bin/env python
+"""Run all methods on attack tasks and write per-sample scores to results/attack/.
+
+For each (attack, base_task): the attack task = CLEAN train + ATTACKED test.
+  - zero-shot (binoculars/fast/lastde): reuse the clean train scores (identical texts) from
+    results/raw_scores/<m>/<task>/train_scores.jsonl, and score the ATTACKED test texts.
+  - repreguard / roberta: call the method wrapper on data/composed_attack/<attack>/<task>
+    (trains/calibrates on clean train, evaluates on attacked test text) — no change needed.
+  - ridr: recompose train from clean caches + test from data/caches_attack/<attack> and run.
+
+Output: results/attack/<attack>/<method>/<task>/{train,test}_scores.jsonl (uniform format).
+Idempotent. GPU-pool for the heavy methods; zero-shot scored on one GPU per method.
+Usage: python attacks/run_attack_eval.py --attacks paraphrase,polish --tasks within_domain_arxiv,... [--gpus ...]
+"""
+import os, sys, json, argparse, subprocess, time, threading, glob
+HERE=os.path.dirname(os.path.abspath(__file__)); BENCH=os.path.dirname(HERE)
+sys.path.insert(0, f"{BENCH}/core")
+PY=sys.executable
+COMPATT=f"{BENCH}/data/composed_attack"; RAWCLEAN=f"{BENCH}/results/raw_scores"
+OUT=f"{BENCH}/results/attack"
+ZERO=["binoculars","fast_detect_gpt","lastde"]
+
+def free_mem():
+    o=subprocess.check_output(["nvidia-smi","--query-gpu=index,memory.free","--format=csv,noheader,nounits"]).decode()
+    return {int(l.split(",")[0]):int(l.split(",")[1]) for l in o.strip().splitlines()}
+
+def zeroshot_scores(method, attack, task, gpu):
+    """Run the zero-shot scorer in its OWN process (isolated CUDA_VISIBLE_DEVICES)."""
+    od=f"{OUT}/{attack}/{method}/{task}"; os.makedirs(od,exist_ok=True)
+    if os.path.exists(f"{od}/test_scores.jsonl") and os.path.exists(f"{od}/train_scores.jsonl"): return True
+    env=dict(os.environ, CUDA_VISIBLE_DEVICES=str(gpu), PYTORCH_CUDA_ALLOC_CONF="expandable_segments:True")
+    for k in ["ALL_PROXY","all_proxy","HTTP_PROXY","HTTPS_PROXY","http_proxy","https_proxy"]: env.pop(k,None)
+    with open(f"{od}/run.log","w") as f:
+        subprocess.run([PY, f"{HERE}/_zeroshot_attack_worker.py", method, attack, task, od, BENCH],
+                       stdout=f, stderr=subprocess.STDOUT, env=env)
+    return os.path.exists(f"{od}/train_scores.jsonl") and os.path.exists(f"{od}/test_scores.jsonl")
+
+def wrapper_scores(method, attack, task, gpu):
+    od=f"{OUT}/{attack}/{method}/{task}"; os.makedirs(od,exist_ok=True)
+    if os.path.exists(f"{od}/test_scores.jsonl") and os.path.exists(f"{od}/train_scores.jsonl"): return True
+    cmd=[PY, f"{BENCH}/methods/{method}/run.py",
+         "--task-dir", f"{COMPATT}/{attack}/{task}", "--out-dir", od, "--gpu", str(gpu)]
+    if method=="ridr":
+        cmd += ["--manifest-task", task, "--test-cache-root", f"{BENCH}/data/caches_attack/{attack}"]
+    subprocess.run(cmd)
+    return os.path.exists(f"{od}/test_scores.jsonl")
+
+def main():
+    ap=argparse.ArgumentParser()
+    ap.add_argument("--attacks", required=True)
+    ap.add_argument("--tasks", required=True)
+    ap.add_argument("--gpus", default="0,7,5,3,2,6,4,1")
+    ap.add_argument("--min-mb", type=int, default=22000)
+    args=ap.parse_args()
+    GPUS=[int(x) for x in args.gpus.split(",")]; MINMB=args.min_mb
+    attacks=args.attacks.split(","); tasks=args.tasks.split(",")
+    reg={m["name"]:m for m in json.load(open(f"{BENCH}/configs/methods.json"))}
+    jobs=[]
+    for atk in attacks:
+        for task in tasks:
+            for m in reg:
+                od=f"{OUT}/{atk}/{m}/{task}"
+                if os.path.exists(f"{od}/test_scores.jsonl") and os.path.exists(f"{od}/train_scores.jsonl"): continue
+                jobs.append((m, atk, task))
+    print(f"[attack-eval] {len(jobs)} jobs", flush=True)
+    busy={};cool={};lock=threading.Lock();done=[0];fails=[]
+    def wrap(job,g):
+        m,atk,task=job; ok=False; t0=time.time()
+        try: ok = zeroshot_scores(m,atk,task,g) if m in ZERO else wrapper_scores(m,atk,task,g)
+        except Exception as e: print(f"  EXC {m} {atk} {task}: {e}",flush=True)
+        with lock:
+            busy[g]=False
+            if not ok: cool[g]=time.time()+60; fails.append(job)
+            done[0]+=1
+            print(f"[{done[0]}/{len(jobs)}] {'OK' if ok else 'FAIL'} {m} {atk} {task} gpu{g} ({time.time()-t0:.0f}s)",flush=True)
+    q=list(jobs);ths=[];retry={}
+    while q or any(t.is_alive() for t in ths):
+        launched=False
+        if q:
+            fm=free_mem();now=time.time()
+            for g in GPUS:
+                with lock:
+                    if busy.get(g) or cool.get(g,0)>now: continue
+                if fm.get(g,0)>=MINMB:
+                    job=q.pop(0)
+                    with lock: busy[g]=True
+                    t=threading.Thread(target=wrap,args=(job,g));t.start();ths.append(t);launched=True;time.sleep(5);break
+        if not launched: time.sleep(8)
+        with lock:
+            for fx in list(fails):
+                if retry.get(fx,0)<2: retry[fx]=retry.get(fx,0)+1;q.append(fx);fails.remove(fx)
+    for t in ths: t.join()
+    print(f"[attack-eval DONE] fails={[(j[0],j[1],j[2]) for j in fails]}",flush=True)
+    print("[ATTACK_EVAL_DONE]",flush=True)
+
+if __name__=="__main__":
+    main()

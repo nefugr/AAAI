@@ -1,0 +1,41 @@
+[
+  {
+    "name": "binoculars",
+    "kind": "zeroshot",
+    "calibrated": false,
+    "display": "Binoculars"
+  },
+  {
+    "name": "fast_detect_gpt",
+    "kind": "zeroshot",
+    "calibrated": false,
+    "display": "Fast-DetectGPT"
+  },
+  {
+    "name": "lastde",
+    "kind": "zeroshot",
+    "calibrated": false,
+    "display": "LastDE++"
+  },
+  {
+    "name": "repreguard",
+    "kind": "pertask",
+    "calibrated": false,
+    "cmd": "methods/repreguard/run.py",
+    "display": "RepreGuard"
+  },
+  {
+    "name": "roberta",
+    "kind": "pertask",
+    "calibrated": true,
+    "cmd": "methods/roberta/run.py",
+    "display": "RoBERTa"
+  },
+  {
+    "name": "ridr",
+    "kind": "pertask",
+    "calibrated": true,
+    "cmd": "methods/ridr/run.py",
+    "display": "RIDR"
+  }
+]

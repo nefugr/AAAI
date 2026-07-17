@@ -1,0 +1,23 @@
+{
+  "mode": "cross_domain",
+  "train_domains": [
+    "writing"
+  ],
+  "train_models": [
+    "gpt",
+    "gemini",
+    "deepseek",
+    "qwen"
+  ],
+  "test_domains": [
+    "yelp_review"
+  ],
+  "test_models": [
+    "gpt",
+    "gemini",
+    "deepseek",
+    "qwen"
+  ],
+  "train_size": 2240,
+  "test_size": 560
+}

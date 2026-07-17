@@ -1,0 +1,65 @@
+{
+  "experiment": "single_source_ood_writing_gemini_to_yelp_review_mix",
+  "train_file": "/ssd/guorui/EMNLP26/experiment/composed/single_source_ood_writing_gemini_to_yelp_review_mix/train.jsonl",
+  "test_file": "/ssd/guorui/EMNLP26/experiment/composed/single_source_ood_writing_gemini_to_yelp_review_mix/test.jsonl",
+  "model_name": "roberta-base",
+  "model_dir": "/ssd/guorui/EMNLP26/detection_benchmark/results/raw_scores/roberta/single_source_ood_writing_gemini_to_yelp_review_mix/_established/single_source_ood_writing_gemini_to_yelp_review_mix/model",
+  "local_model_dir": "/ssd/guorui/EMNLP26/detection_benchmark/results/raw_scores/roberta/single_source_ood_writing_gemini_to_yelp_review_mix/_established/single_source_ood_writing_gemini_to_yelp_review_mix/model",
+  "model_source_experiment": "single_source_ood_writing_gemini_to_yelp_review_mix",
+  "reused_model": false,
+  "train_pairs": 560,
+  "test_pairs": 420,
+  "train_texts": 1120,
+  "fit_texts": 896,
+  "validation_texts": 224,
+  "test_texts": 840,
+  "num_train_texts": 1120,
+  "num_test_texts": 840,
+  "score_direction": "ai_score = P(llm)",
+  "optimal_threshold_metrics": {
+    "AUC": 0.8444416099773243,
+    "F1": 0.7721822541966427,
+    "ACC": 0.7738095238095238,
+    "TPR@5%FPR": 0.4095238095238095,
+    "threshold": 0.4586157202720642
+  },
+  "train_threshold_metrics": {
+    "AUC": 0.8444416099773243,
+    "F1": 0.226890756302521,
+    "ACC": 0.5619047619047619,
+    "TPR@5%FPR": 0.4095238095238095,
+    "threshold": 0.4634269177913666
+  },
+  "train_best_f1_threshold_metrics": {
+    "AUC": 0.8444416099773243,
+    "F1": 0.2740286298568507,
+    "ACC": 0.5773809523809523,
+    "TPR@5%FPR": 0.4095238095238095,
+    "threshold": 0.4630106985569
+  },
+  "thresholds": {
+    "test_optimal_threshold": 0.4586157202720642,
+    "train_optimal_threshold": 0.4634269177913666,
+    "train_best_f1_threshold": 0.4630106985569
+  },
+  "detectrl_like_optimal_metrics": {
+    "roc_auc": 0.8444416099773243,
+    "optimal_threshold": 0.4586157202720642,
+    "conf_matrix": [
+      [
+        328,
+        92
+      ],
+      [
+        98,
+        322
+      ]
+    ],
+    "precision": 0.7777777777777778,
+    "recall": 0.7666666666666667,
+    "f1": 0.7721822541966427,
+    "accuracy": 0.7738095238095238,
+    "tpr_at_fpr_0_01": 0.09285714285714286,
+    "TPR@5%FPR": 0.4095238095238095
+  }
+}

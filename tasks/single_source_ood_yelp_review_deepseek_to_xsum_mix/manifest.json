@@ -1,0 +1,19 @@
+{
+  "mode": "single_source_ood",
+  "train_domains": [
+    "yelp_review"
+  ],
+  "train_models": [
+    "deepseek"
+  ],
+  "test_domains": [
+    "xsum"
+  ],
+  "test_models": [
+    "gpt",
+    "gemini",
+    "qwen"
+  ],
+  "train_size": 560,
+  "test_size": 420
+}

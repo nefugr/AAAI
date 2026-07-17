@@ -1,0 +1,25 @@
+{
+  "mode": "custom",
+  "train_domains": [
+    "arxiv",
+    "xsum",
+    "yelp_review"
+  ],
+  "train_models": [
+    "gpt",
+    "gemini",
+    "deepseek",
+    "qwen"
+  ],
+  "test_domains": [
+    "writing"
+  ],
+  "test_models": [
+    "gpt",
+    "gemini",
+    "deepseek",
+    "qwen"
+  ],
+  "train_size": 6720,
+  "test_size": 560
+}

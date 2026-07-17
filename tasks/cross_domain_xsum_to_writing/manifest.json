@@ -1,0 +1,23 @@
+{
+  "mode": "cross_domain",
+  "train_domains": [
+    "xsum"
+  ],
+  "train_models": [
+    "gpt",
+    "gemini",
+    "deepseek",
+    "qwen"
+  ],
+  "test_domains": [
+    "writing"
+  ],
+  "test_models": [
+    "gpt",
+    "gemini",
+    "deepseek",
+    "qwen"
+  ],
+  "train_size": 2240,
+  "test_size": 560
+}

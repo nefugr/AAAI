@@ -1,0 +1,23 @@
+{
+  "mode": "within_model",
+  "train_domains": [
+    "arxiv",
+    "xsum",
+    "writing",
+    "yelp_review"
+  ],
+  "train_models": [
+    "gemini"
+  ],
+  "test_domains": [
+    "arxiv",
+    "xsum",
+    "writing",
+    "yelp_review"
+  ],
+  "test_models": [
+    "gemini"
+  ],
+  "train_size": 2240,
+  "test_size": 560
+}

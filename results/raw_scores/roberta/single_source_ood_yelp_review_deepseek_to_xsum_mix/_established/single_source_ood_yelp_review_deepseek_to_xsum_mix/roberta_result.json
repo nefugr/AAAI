@@ -1,0 +1,65 @@
+{
+  "experiment": "single_source_ood_yelp_review_deepseek_to_xsum_mix",
+  "train_file": "/ssd/guorui/EMNLP26/experiment/composed/single_source_ood_yelp_review_deepseek_to_xsum_mix/train.jsonl",
+  "test_file": "/ssd/guorui/EMNLP26/experiment/composed/single_source_ood_yelp_review_deepseek_to_xsum_mix/test.jsonl",
+  "model_name": "roberta-base",
+  "model_dir": "/ssd/guorui/EMNLP26/detection_benchmark/results/raw_scores/roberta/single_source_ood_yelp_review_deepseek_to_xsum_mix/_established/single_source_ood_yelp_review_deepseek_to_xsum_mix/model",
+  "local_model_dir": "/ssd/guorui/EMNLP26/detection_benchmark/results/raw_scores/roberta/single_source_ood_yelp_review_deepseek_to_xsum_mix/_established/single_source_ood_yelp_review_deepseek_to_xsum_mix/model",
+  "model_source_experiment": "single_source_ood_yelp_review_deepseek_to_xsum_mix",
+  "reused_model": false,
+  "train_pairs": 560,
+  "test_pairs": 420,
+  "train_texts": 1120,
+  "fit_texts": 896,
+  "validation_texts": 224,
+  "test_texts": 840,
+  "num_train_texts": 1120,
+  "num_test_texts": 840,
+  "score_direction": "ai_score = P(llm)",
+  "optimal_threshold_metrics": {
+    "AUC": 0.38594671201814057,
+    "F1": 0.0,
+    "ACC": 0.5,
+    "TPR@5%FPR": 0.011904761904761904,
+    "threshold": Infinity
+  },
+  "train_threshold_metrics": {
+    "AUC": 0.38594671201814057,
+    "F1": 0.07468879668049792,
+    "ACC": 0.46904761904761905,
+    "TPR@5%FPR": 0.011904761904761904,
+    "threshold": 0.45860692858695984
+  },
+  "train_best_f1_threshold_metrics": {
+    "AUC": 0.38594671201814057,
+    "F1": 0.07468879668049792,
+    "ACC": 0.46904761904761905,
+    "TPR@5%FPR": 0.011904761904761904,
+    "threshold": 0.45860692858695984
+  },
+  "thresholds": {
+    "test_optimal_threshold": Infinity,
+    "train_optimal_threshold": 0.45860692858695984,
+    "train_best_f1_threshold": 0.45860692858695984
+  },
+  "detectrl_like_optimal_metrics": {
+    "roc_auc": 0.38594671201814057,
+    "optimal_threshold": Infinity,
+    "conf_matrix": [
+      [
+        420,
+        0
+      ],
+      [
+        420,
+        0
+      ]
+    ],
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "accuracy": 0.5,
+    "tpr_at_fpr_0_01": 0.0,
+    "TPR@5%FPR": 0.011904761904761904
+  }
+}

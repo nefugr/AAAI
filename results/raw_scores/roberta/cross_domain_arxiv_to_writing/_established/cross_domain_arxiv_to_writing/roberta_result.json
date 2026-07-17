@@ -1,0 +1,65 @@
+{
+  "experiment": "cross_domain_arxiv_to_writing",
+  "train_file": "/ssd/guorui/EMNLP26/experiment/composed/cross_domain_arxiv_to_writing/train.jsonl",
+  "test_file": "/ssd/guorui/EMNLP26/experiment/composed/cross_domain_arxiv_to_writing/test.jsonl",
+  "model_name": "roberta-base",
+  "model_dir": "/ssd/guorui/EMNLP26/detection_benchmark/results/raw_scores/roberta/cross_domain_arxiv_to_writing/_established/cross_domain_arxiv_to_writing/model",
+  "local_model_dir": "/ssd/guorui/EMNLP26/detection_benchmark/results/raw_scores/roberta/cross_domain_arxiv_to_writing/_established/cross_domain_arxiv_to_writing/model",
+  "model_source_experiment": "cross_domain_arxiv_to_writing",
+  "reused_model": false,
+  "train_pairs": 2240,
+  "test_pairs": 560,
+  "train_texts": 4480,
+  "fit_texts": 3584,
+  "validation_texts": 896,
+  "test_texts": 1120,
+  "num_train_texts": 4480,
+  "num_test_texts": 1120,
+  "score_direction": "ai_score = P(llm)",
+  "optimal_threshold_metrics": {
+    "AUC": 0.8927901785714287,
+    "F1": 0.7901234567901234,
+    "ACC": 0.8026785714285715,
+    "TPR@5%FPR": 0.6125,
+    "threshold": 0.5195376873016357
+  },
+  "train_threshold_metrics": {
+    "AUC": 0.8927901785714287,
+    "F1": 0.6983729662077597,
+    "ACC": 0.5696428571428571,
+    "TPR@5%FPR": 0.6125,
+    "threshold": 0.4826740324497223
+  },
+  "train_best_f1_threshold_metrics": {
+    "AUC": 0.8927901785714287,
+    "F1": 0.6983729662077597,
+    "ACC": 0.5696428571428571,
+    "TPR@5%FPR": 0.6125,
+    "threshold": 0.4826740324497223
+  },
+  "thresholds": {
+    "test_optimal_threshold": 0.5195376873016357,
+    "train_optimal_threshold": 0.4826740324497223,
+    "train_best_f1_threshold": 0.4826740324497223
+  },
+  "detectrl_like_optimal_metrics": {
+    "roc_auc": 0.8927901785714287,
+    "optimal_threshold": 0.5195376873016357,
+    "conf_matrix": [
+      [
+        483,
+        77
+      ],
+      [
+        144,
+        416
+      ]
+    ],
+    "precision": 0.8438133874239351,
+    "recall": 0.7428571428571429,
+    "f1": 0.7901234567901234,
+    "accuracy": 0.8026785714285715,
+    "tpr_at_fpr_0_01": 0.01607142857142857,
+    "TPR@5%FPR": 0.6125
+  }
+}

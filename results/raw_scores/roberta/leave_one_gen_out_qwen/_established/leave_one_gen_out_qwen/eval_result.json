@@ -1,0 +1,11 @@
+{
+  "eval_loss": 0.022152699530124664,
+  "eval_accuracy": 0.9951636904761905,
+  "eval_f1": 0.9951636904761905,
+  "eval_precision": 0.9951636904761905,
+  "eval_recall": 0.9951636904761905,
+  "eval_runtime": 51.5853,
+  "eval_samples_per_second": 52.108,
+  "eval_steps_per_second": 0.814,
+  "epoch": 5.0
+}

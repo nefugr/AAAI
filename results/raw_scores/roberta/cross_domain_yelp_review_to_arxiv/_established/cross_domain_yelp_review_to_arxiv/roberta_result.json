@@ -1,0 +1,65 @@
+{
+  "experiment": "cross_domain_yelp_review_to_arxiv",
+  "train_file": "/ssd/guorui/EMNLP26/experiment/composed/cross_domain_yelp_review_to_arxiv/train.jsonl",
+  "test_file": "/ssd/guorui/EMNLP26/experiment/composed/cross_domain_yelp_review_to_arxiv/test.jsonl",
+  "model_name": "roberta-base",
+  "model_dir": "/ssd/guorui/EMNLP26/detection_benchmark/results/raw_scores/roberta/cross_domain_yelp_review_to_arxiv/_established/cross_domain_yelp_review_to_arxiv/model",
+  "local_model_dir": "/ssd/guorui/EMNLP26/detection_benchmark/results/raw_scores/roberta/cross_domain_yelp_review_to_arxiv/_established/cross_domain_yelp_review_to_arxiv/model",
+  "model_source_experiment": "cross_domain_yelp_review_to_arxiv",
+  "reused_model": false,
+  "train_pairs": 2240,
+  "test_pairs": 560,
+  "train_texts": 4480,
+  "fit_texts": 3584,
+  "validation_texts": 896,
+  "test_texts": 1120,
+  "num_train_texts": 4480,
+  "num_test_texts": 1120,
+  "score_direction": "ai_score = P(llm)",
+  "optimal_threshold_metrics": {
+    "AUC": 0.9604177295918368,
+    "F1": 0.9006381039197813,
+    "ACC": 0.9026785714285714,
+    "TPR@5%FPR": 0.8375,
+    "threshold": 0.4819571077823639
+  },
+  "train_threshold_metrics": {
+    "AUC": 0.9604177295918368,
+    "F1": 0.014184397163120567,
+    "ACC": 0.5035714285714286,
+    "TPR@5%FPR": 0.8375,
+    "threshold": 0.5410268902778625
+  },
+  "train_best_f1_threshold_metrics": {
+    "AUC": 0.9604177295918368,
+    "F1": 0.014184397163120567,
+    "ACC": 0.5035714285714286,
+    "TPR@5%FPR": 0.8375,
+    "threshold": 0.5410268902778625
+  },
+  "thresholds": {
+    "test_optimal_threshold": 0.4819571077823639,
+    "train_optimal_threshold": 0.5410268902778625,
+    "train_best_f1_threshold": 0.5410268902778625
+  },
+  "detectrl_like_optimal_metrics": {
+    "roc_auc": 0.9604177295918368,
+    "optimal_threshold": 0.4819571077823639,
+    "conf_matrix": [
+      [
+        517,
+        43
+      ],
+      [
+        66,
+        494
+      ]
+    ],
+    "precision": 0.9199255121042831,
+    "recall": 0.8821428571428571,
+    "f1": 0.9006381039197813,
+    "accuracy": 0.9026785714285714,
+    "tpr_at_fpr_0_01": 0.21785714285714286,
+    "TPR@5%FPR": 0.8375
+  }
+}

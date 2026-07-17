@@ -1,0 +1,65 @@
+{
+  "experiment": "within_model_gpt",
+  "train_file": "/ssd/guorui/EMNLP26/experiment/composed/within_model_gpt/train.jsonl",
+  "test_file": "/ssd/guorui/EMNLP26/experiment/composed/within_model_gpt/test.jsonl",
+  "model_name": "roberta-base",
+  "model_dir": "/ssd/guorui/EMNLP26/detection_benchmark/results/raw_scores/roberta/within_model_gpt/_established/within_model_gpt/model",
+  "local_model_dir": "/ssd/guorui/EMNLP26/detection_benchmark/results/raw_scores/roberta/within_model_gpt/_established/within_model_gpt/model",
+  "model_source_experiment": "within_model_gpt",
+  "reused_model": false,
+  "train_pairs": 2240,
+  "test_pairs": 560,
+  "train_texts": 4480,
+  "fit_texts": 3584,
+  "validation_texts": 896,
+  "test_texts": 1120,
+  "num_train_texts": 4480,
+  "num_test_texts": 1120,
+  "score_direction": "ai_score = P(llm)",
+  "optimal_threshold_metrics": {
+    "AUC": 0.998858418367347,
+    "F1": 0.9910714285714286,
+    "ACC": 0.9910714285714286,
+    "TPR@5%FPR": 0.9964285714285714,
+    "threshold": 0.4978557229042053
+  },
+  "train_threshold_metrics": {
+    "AUC": 0.998858418367347,
+    "F1": 0.9901697944593387,
+    "ACC": 0.9901785714285715,
+    "TPR@5%FPR": 0.9964285714285714,
+    "threshold": 0.49865320324897766
+  },
+  "train_best_f1_threshold_metrics": {
+    "AUC": 0.998858418367347,
+    "F1": 0.9901697944593387,
+    "ACC": 0.9901785714285715,
+    "TPR@5%FPR": 0.9964285714285714,
+    "threshold": 0.49850156903266907
+  },
+  "thresholds": {
+    "test_optimal_threshold": 0.4978557229042053,
+    "train_optimal_threshold": 0.49865320324897766,
+    "train_best_f1_threshold": 0.49850156903266907
+  },
+  "detectrl_like_optimal_metrics": {
+    "roc_auc": 0.998858418367347,
+    "optimal_threshold": 0.4978557229042053,
+    "conf_matrix": [
+      [
+        555,
+        5
+      ],
+      [
+        5,
+        555
+      ]
+    ],
+    "precision": 0.9910714285714286,
+    "recall": 0.9910714285714286,
+    "f1": 0.9910714285714286,
+    "accuracy": 0.9910714285714286,
+    "tpr_at_fpr_0_01": 0.9571428571428572,
+    "TPR@5%FPR": 0.9964285714285714
+  }
+}

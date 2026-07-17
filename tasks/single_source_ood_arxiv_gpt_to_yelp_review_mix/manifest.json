@@ -1,0 +1,19 @@
+{
+  "mode": "single_source_ood",
+  "train_domains": [
+    "arxiv"
+  ],
+  "train_models": [
+    "gpt"
+  ],
+  "test_domains": [
+    "yelp_review"
+  ],
+  "test_models": [
+    "gemini",
+    "deepseek",
+    "qwen"
+  ],
+  "train_size": 560,
+  "test_size": 420
+}

@@ -1,0 +1,28 @@
+# ---- local secrets — never commit ----
+attacks/.env
+**/YUNWU_API_KEY*
+*.pem
+*.key
+
+# ---- derived structural caches ----
+# Regenerable on GPU (attacks/build_ridr_attack_caches.py, methods/ridr/run.py). 7.4G total,
+# and 16 of these blow past GitHub's hard 100MB/file limit.
+data/caches/
+data/caches_attack/
+data/caches_adv/
+
+# ---- derived task compositions ----
+# Rebuilt from data/splits + tasks/*/manifest.json (attacks/build_attack_tasks.py).
+data/composed/
+data/composed_attack/
+
+# ---- per-text score cache for the zero-shot detectors ----
+# 181M, duplicates the full text that already lives in data/splits, rebuilt on first run.
+results/raw_scores/*/_text_scores.jsonl
+
+# ---- run logs / scratch ----
+*.log
+__pycache__/
+*.pyc
+*.pt
+.ipynb_checkpoints/
