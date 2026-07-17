@@ -1,5 +1,5 @@
 Epoch: 1.00 - Accuracy: 0.5000, F1: 0.5000, Precision: 0.5000, Recall: 0.5000
-Epoch: 2.00 - Accuracy: 0.8002, F1: 0.8002, Precision: 0.8002, Recall: 0.8002
+Epoch: 2.00 - Accuracy: 0.7712, F1: 0.7712, Precision: 0.7712, Recall: 0.7712
 Epoch: 3.00 - Accuracy: 1.0000, F1: 1.0000, Precision: 1.0000, Recall: 1.0000
 Epoch: 4.00 - Accuracy: 1.0000, F1: 1.0000, Precision: 1.0000, Recall: 1.0000
 Epoch: 5.00 - Accuracy: 1.0000, F1: 1.0000, Precision: 1.0000, Recall: 1.0000

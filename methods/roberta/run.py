@@ -31,7 +31,11 @@ def main():
             subprocess.run([PY, RUNNER,
                 "--train-file", f"{args.task_dir}/train.jsonl",
                 "--test-file",  f"{args.task_dir}/test.jsonl",
-                "--composed-dir", f"{BENCH}/data/composed",
+                # established/run_roberta.py gives --experiment precedence over
+                # --train-file/--test-file (it resolves <composed-dir>/<experiment>), so this
+                # must track the task-dir actually being run -- hardcoding data/composed made
+                # every attack cell silently evaluate the CLEAN test set.
+                "--composed-dir", os.path.dirname(os.path.normpath(args.task_dir)),
                 "--output-root", workroot, "--experiment", cell,
                 "--epochs","5","--learning-rate","1e-6"],
                 stdout=f, stderr=subprocess.STDOUT, env=env, cwd=HERE)

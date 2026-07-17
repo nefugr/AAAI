@@ -1,7 +1,7 @@
 {
   "experiment": "within_domain_arxiv",
-  "train_file": "/ssd/guorui/AAAI/detection_benchmark/data/composed/within_domain_arxiv/train.jsonl",
-  "test_file": "/ssd/guorui/AAAI/detection_benchmark/data/composed/within_domain_arxiv/test.jsonl",
+  "train_file": "/ssd/guorui/AAAI/detection_benchmark/data/composed_attack/character/within_domain_arxiv/train.jsonl",
+  "test_file": "/ssd/guorui/AAAI/detection_benchmark/data/composed_attack/character/within_domain_arxiv/test.jsonl",
   "model_name": "roberta-base",
   "model_dir": "/ssd/guorui/AAAI/detection_benchmark/results/attack/character/roberta/within_domain_arxiv/_established/within_domain_arxiv/model",
   "local_model_dir": "/ssd/guorui/AAAI/detection_benchmark/results/attack/character/roberta/within_domain_arxiv/_established/within_domain_arxiv/model",
@@ -17,49 +17,49 @@
   "num_test_texts": 1120,
   "score_direction": "ai_score = P(llm)",
   "optimal_threshold_metrics": {
-    "AUC": 1.0,
-    "F1": 1.0,
-    "ACC": 1.0,
+    "AUC": 0.9999744897959184,
+    "F1": 0.9991079393398751,
+    "ACC": 0.9991071428571429,
     "TPR@5%FPR": 1.0,
-    "threshold": 0.5745187997817993
+    "threshold": 0.35324782133102417
   },
   "train_threshold_metrics": {
-    "AUC": 1.0,
-    "F1": 1.0,
-    "ACC": 1.0,
+    "AUC": 0.9999744897959184,
+    "F1": 0.9696412143514259,
+    "ACC": 0.9705357142857143,
     "TPR@5%FPR": 1.0,
-    "threshold": 0.4815487563610077
+    "threshold": 0.48069310188293457
   },
   "train_best_f1_threshold_metrics": {
-    "AUC": 1.0,
-    "F1": 1.0,
-    "ACC": 1.0,
+    "AUC": 0.9999744897959184,
+    "F1": 0.9696412143514259,
+    "ACC": 0.9705357142857143,
     "TPR@5%FPR": 1.0,
-    "threshold": 0.4815487563610077
+    "threshold": 0.48069310188293457
   },
   "thresholds": {
-    "test_optimal_threshold": 0.5745187997817993,
-    "train_optimal_threshold": 0.4815487563610077,
-    "train_best_f1_threshold": 0.4815487563610077
+    "test_optimal_threshold": 0.35324782133102417,
+    "train_optimal_threshold": 0.48069310188293457,
+    "train_best_f1_threshold": 0.48069310188293457
   },
   "detectrl_like_optimal_metrics": {
-    "roc_auc": 1.0,
-    "optimal_threshold": 0.5745187997817993,
+    "roc_auc": 0.9999744897959184,
+    "optimal_threshold": 0.35324782133102417,
     "conf_matrix": [
       [
-        560,
-        0
+        559,
+        1
       ],
       [
         0,
         560
       ]
     ],
-    "precision": 1.0,
+    "precision": 0.9982174688057041,
     "recall": 1.0,
-    "f1": 1.0,
-    "accuracy": 1.0,
-    "tpr_at_fpr_0_01": 1.0,
+    "f1": 0.9991079393398751,
+    "accuracy": 0.9991071428571429,
+    "tpr_at_fpr_0_01": 0.9857142857142858,
     "TPR@5%FPR": 1.0
   }
 }

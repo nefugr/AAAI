@@ -1,7 +1,7 @@
 {
   "experiment": "within_domain_writing",
-  "train_file": "/ssd/guorui/AAAI/detection_benchmark/data/composed/within_domain_writing/train.jsonl",
-  "test_file": "/ssd/guorui/AAAI/detection_benchmark/data/composed/within_domain_writing/test.jsonl",
+  "train_file": "/ssd/guorui/AAAI/detection_benchmark/data/composed_attack/polish/within_domain_writing/train.jsonl",
+  "test_file": "/ssd/guorui/AAAI/detection_benchmark/data/composed_attack/polish/within_domain_writing/test.jsonl",
   "model_name": "roberta-base",
   "model_dir": "/ssd/guorui/AAAI/detection_benchmark/results/attack/polish/roberta/within_domain_writing/_established/within_domain_writing/model",
   "local_model_dir": "/ssd/guorui/AAAI/detection_benchmark/results/attack/polish/roberta/within_domain_writing/_established/within_domain_writing/model",
@@ -17,49 +17,49 @@
   "num_test_texts": 1120,
   "score_direction": "ai_score = P(llm)",
   "optimal_threshold_metrics": {
-    "AUC": 0.9987723214285714,
-    "F1": 0.9856887298747764,
-    "ACC": 0.9857142857142858,
-    "TPR@5%FPR": 0.9910714285714286,
-    "threshold": 0.5905072093009949
+    "AUC": 0.9986957908163265,
+    "F1": 0.9865951742627346,
+    "ACC": 0.9866071428571429,
+    "TPR@5%FPR": 0.9946428571428572,
+    "threshold": 0.6013737916946411
   },
   "train_threshold_metrics": {
-    "AUC": 0.9987723214285714,
-    "F1": 0.9783783783783784,
-    "ACC": 0.9785714285714285,
-    "TPR@5%FPR": 0.9910714285714286,
-    "threshold": 0.6165589094161987
+    "AUC": 0.9986957908163265,
+    "F1": 0.9829596412556054,
+    "ACC": 0.9830357142857142,
+    "TPR@5%FPR": 0.9946428571428572,
+    "threshold": 0.6158140301704407
   },
   "train_best_f1_threshold_metrics": {
-    "AUC": 0.9987723214285714,
-    "F1": 0.9783783783783784,
-    "ACC": 0.9785714285714285,
-    "TPR@5%FPR": 0.9910714285714286,
-    "threshold": 0.6154026985168457
+    "AUC": 0.9986957908163265,
+    "F1": 0.9829596412556054,
+    "ACC": 0.9830357142857142,
+    "TPR@5%FPR": 0.9946428571428572,
+    "threshold": 0.6158140301704407
   },
   "thresholds": {
-    "test_optimal_threshold": 0.5905072093009949,
-    "train_optimal_threshold": 0.6165589094161987,
-    "train_best_f1_threshold": 0.6154026985168457
+    "test_optimal_threshold": 0.6013737916946411,
+    "train_optimal_threshold": 0.6158140301704407,
+    "train_best_f1_threshold": 0.6158140301704407
   },
   "detectrl_like_optimal_metrics": {
-    "roc_auc": 0.9987723214285714,
-    "optimal_threshold": 0.5905072093009949,
+    "roc_auc": 0.9986957908163265,
+    "optimal_threshold": 0.6013737916946411,
     "conf_matrix": [
       [
         553,
         7
       ],
       [
-        9,
-        551
+        8,
+        552
       ]
     ],
-    "precision": 0.9874551971326165,
-    "recall": 0.9839285714285714,
-    "f1": 0.9856887298747764,
-    "accuracy": 0.9857142857142858,
-    "tpr_at_fpr_0_01": 0.9321428571428572,
-    "TPR@5%FPR": 0.9910714285714286
+    "precision": 0.9874776386404294,
+    "recall": 0.9857142857142858,
+    "f1": 0.9865951742627346,
+    "accuracy": 0.9866071428571429,
+    "tpr_at_fpr_0_01": 0.9142857142857143,
+    "TPR@5%FPR": 0.9946428571428572
   }
 }

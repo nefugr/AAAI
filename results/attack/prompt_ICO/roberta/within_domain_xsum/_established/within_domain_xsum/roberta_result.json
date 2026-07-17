@@ -1,7 +1,7 @@
 {
   "experiment": "within_domain_xsum",
-  "train_file": "/ssd/guorui/AAAI/detection_benchmark/data/composed/within_domain_xsum/train.jsonl",
-  "test_file": "/ssd/guorui/AAAI/detection_benchmark/data/composed/within_domain_xsum/test.jsonl",
+  "train_file": "/ssd/guorui/AAAI/detection_benchmark/data/composed_attack/prompt_ICO/within_domain_xsum/train.jsonl",
+  "test_file": "/ssd/guorui/AAAI/detection_benchmark/data/composed_attack/prompt_ICO/within_domain_xsum/test.jsonl",
   "model_name": "roberta-base",
   "model_dir": "/ssd/guorui/AAAI/detection_benchmark/results/attack/prompt_ICO/roberta/within_domain_xsum/_established/within_domain_xsum/model",
   "local_model_dir": "/ssd/guorui/AAAI/detection_benchmark/results/attack/prompt_ICO/roberta/within_domain_xsum/_established/within_domain_xsum/model",
@@ -21,30 +21,30 @@
     "F1": 1.0,
     "ACC": 1.0,
     "TPR@5%FPR": 1.0,
-    "threshold": 0.46778661012649536
+    "threshold": 0.41378381848335266
   },
   "train_threshold_metrics": {
     "AUC": 1.0,
-    "F1": 1.0,
-    "ACC": 1.0,
+    "F1": 0.9696412143514259,
+    "ACC": 0.9705357142857143,
     "TPR@5%FPR": 1.0,
-    "threshold": 0.4489409327507019
+    "threshold": 0.4482171833515167
   },
   "train_best_f1_threshold_metrics": {
     "AUC": 1.0,
-    "F1": 1.0,
-    "ACC": 1.0,
+    "F1": 0.9696412143514259,
+    "ACC": 0.9705357142857143,
     "TPR@5%FPR": 1.0,
-    "threshold": 0.4489409327507019
+    "threshold": 0.4482171833515167
   },
   "thresholds": {
-    "test_optimal_threshold": 0.46778661012649536,
-    "train_optimal_threshold": 0.4489409327507019,
-    "train_best_f1_threshold": 0.4489409327507019
+    "test_optimal_threshold": 0.41378381848335266,
+    "train_optimal_threshold": 0.4482171833515167,
+    "train_best_f1_threshold": 0.4482171833515167
   },
   "detectrl_like_optimal_metrics": {
     "roc_auc": 1.0,
-    "optimal_threshold": 0.46778661012649536,
+    "optimal_threshold": 0.41378381848335266,
     "conf_matrix": [
       [
         560,

@@ -1,6 +1,6 @@
 Epoch: 1.00 - Accuracy: 0.5000, F1: 0.5000, Precision: 0.5000, Recall: 0.5000
-Epoch: 2.00 - Accuracy: 0.5000, F1: 0.5000, Precision: 0.5000, Recall: 0.5000
-Epoch: 3.00 - Accuracy: 0.9888, F1: 0.9888, Precision: 0.9888, Recall: 0.9888
+Epoch: 2.00 - Accuracy: 0.5011, F1: 0.5011, Precision: 0.5011, Recall: 0.5011
+Epoch: 3.00 - Accuracy: 0.9877, F1: 0.9877, Precision: 0.9877, Recall: 0.9877
 Epoch: 4.00 - Accuracy: 0.9967, F1: 0.9967, Precision: 0.9967, Recall: 0.9967
 Epoch: 5.00 - Accuracy: 0.9967, F1: 0.9967, Precision: 0.9967, Recall: 0.9967
 Epoch: 5.00 - Accuracy: 0.9967, F1: 0.9967, Precision: 0.9967, Recall: 0.9967
