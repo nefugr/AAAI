@@ -35,13 +35,17 @@ def zeroshot_scores(method, attack, task, gpu):
                        stdout=f, stderr=subprocess.STDOUT, env=env)
     return os.path.exists(f"{od}/train_scores.jsonl") and os.path.exists(f"{od}/test_scores.jsonl")
 
-def wrapper_scores(method, attack, task, gpu):
+def wrapper_scores(method, attack, task, gpu, adv_ratio=0.10, adv_attack="character"):
     od=f"{OUT}/{attack}/{method}/{task}"; os.makedirs(od,exist_ok=True)
     if os.path.exists(f"{od}/test_scores.jsonl") and os.path.exists(f"{od}/train_scores.jsonl"): return True
+    # RepreGuard / RoBERTa read train.jsonl from the composed_attack task dir, which
+    # build_attack_tasks.py already fills with the adversarially-augmented train. RIDR reads
+    # a recomposed structural cache, so it needs the adv ratio passed through explicitly.
     cmd=[PY, f"{BENCH}/methods/{method}/run.py",
          "--task-dir", f"{COMPATT}/{attack}/{task}", "--out-dir", od, "--gpu", str(gpu)]
     if method=="ridr":
-        cmd += ["--manifest-task", task, "--test-cache-root", f"{BENCH}/data/caches_attack/{attack}"]
+        cmd += ["--manifest-task", task, "--test-cache-root", f"{BENCH}/data/caches_attack/{attack}",
+                "--adv-train-ratio", str(adv_ratio), "--adv-train-attack", adv_attack]
     subprocess.run(cmd)
     return os.path.exists(f"{od}/test_scores.jsonl")
 
@@ -51,8 +55,11 @@ def main():
     ap.add_argument("--tasks", required=True)
     ap.add_argument("--gpus", default="0,7,5,3,2,6,4,1")
     ap.add_argument("--min-mb", type=int, default=22000)
+    ap.add_argument("--adv-ratio", type=float, default=0.10, help="adversarial training ratio for RIDR (RepreGuard/RoBERTa get it from the augmented composed_attack train.jsonl)")
+    ap.add_argument("--adv-attack", default="character")
     args=ap.parse_args()
     GPUS=[int(x) for x in args.gpus.split(",")]; MINMB=args.min_mb
+    ADV_RATIO=args.adv_ratio; ADV_ATTACK=args.adv_attack
     attacks=args.attacks.split(","); tasks=args.tasks.split(",")
     reg={m["name"]:m for m in json.load(open(f"{BENCH}/configs/methods.json"))}
     jobs=[]
@@ -66,7 +73,7 @@ def main():
     busy={};cool={};lock=threading.Lock();done=[0];fails=[]
     def wrap(job,g):
         m,atk,task=job; ok=False; t0=time.time()
-        try: ok = zeroshot_scores(m,atk,task,g) if m in ZERO else wrapper_scores(m,atk,task,g)
+        try: ok = zeroshot_scores(m,atk,task,g) if m in ZERO else wrapper_scores(m,atk,task,g,ADV_RATIO,ADV_ATTACK)
         except Exception as e: print(f"  EXC {m} {atk} {task}: {e}",flush=True)
         with lock:
             busy[g]=False

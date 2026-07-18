@@ -26,3 +26,4 @@ __pycache__/
 *.pyc
 *.pt
 .ipynb_checkpoints/
+data/attacks/*/*/train.shard*.jsonl

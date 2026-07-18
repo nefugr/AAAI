@@ -26,10 +26,14 @@ PY=sys.executable
 L3="/ssd/guorui/.cache/modelscope/hub/models/LLM-Research/Meta-Llama-3-8B-Instruct"
 SEEDS=[42,123,456]
 
-def recompose_cache(manifest_task, out_cache, test_cache_root=None):
+def recompose_cache(manifest_task, out_cache, test_cache_root=None, adv_ratio=0.0, adv_attack="character"):
     """Build the task's train/test structural caches by concatenating split caches
-    (per the base task manifest). Train always uses the clean split caches; test uses
-    `test_cache_root` (default clean; for attack eval pass data/caches_attack/<attack>)."""
+    (per the base task manifest). Test uses `test_cache_root` (default clean; for attack eval
+    pass data/caches_attack/<attack>).
+
+    Adversarial training (adv_ratio>0): the TRAIN side additionally mixes in a fraction of
+    surface-perturbed pairs from data/caches_attack/<adv_attack>/<split>/train.npz, labels
+    unchanged. `adv_ratio` is expressed as a fraction of the clean train samples per split."""
     man=json.load(open(f"{TASKS}/{manifest_task}/manifest.json"))
     os.makedirs(out_cache, exist_ok=True)
     test_root=test_cache_root or SPLIT_CACHES
@@ -42,6 +46,15 @@ def recompose_cache(manifest_task, out_cache, test_cache_root=None):
                 if not os.path.exists(p):
                     raise SystemExit(f"missing split cache {p}")
                 parts.append(np.load(p, allow_pickle=True))
+                if name=="train" and adv_ratio>0:
+                    ap=f"{BENCH}/data/caches_attack/{adv_attack}/{d}_{mdl}/train.npz"
+                    if not os.path.exists(ap):
+                        raise SystemExit(f"adversarial training needs {ap} — run "
+                                         f"attacks/build_adv_train.sh first")
+                    az=np.load(ap, allow_pickle=True)
+                    take=min(int(round(adv_ratio*len(parts[-1]["labels"]))), len(az["labels"]))
+                    if take>0:
+                        parts.append({k: az[k][:take] for k in az.files})
         keys=list(parts[0].files)
         merged={k: np.concatenate([pt[k] for pt in parts], axis=0) for k in keys}
         np.savez_compressed(f"{out_cache}/{name}.npz", **merged)
@@ -54,15 +67,20 @@ def main():
     ap.add_argument("--observer", default=L3)
     ap.add_argument("--manifest-task", default=None, help="base task for the manifest (default = task-dir name)")
     ap.add_argument("--test-cache-root", default=None, help="split cache root for TEST (attack eval: data/caches_attack/<attack>)")
+    ap.add_argument("--adv-train-ratio", type=float, default=0.0, help="adversarial training: fraction of clean train samples added as surface-perturbed pairs (attack eval defaults to 0.10)")
+    ap.add_argument("--adv-train-attack", default="character", help="which perturbation to augment train with")
     args=ap.parse_args()
     args.task_dir=os.path.abspath(args.task_dir); args.out_dir=os.path.abspath(args.out_dir)
     os.makedirs(args.out_dir, exist_ok=True)
     cell=os.path.basename(os.path.normpath(args.task_dir))
     mtask=args.manifest_task or cell
-    # recompose this cell's structural cache into a scratch dir
-    cache=os.path.join(tempfile.gettempdir(), f"ridr_cache_{cell}")
+    # recompose this cell's structural cache into a scratch dir (adv-augmented train keyed
+    # separately so it never collides with a clean-train cache for the same cell)
+    suffix=f"_adv{int(args.adv_train_ratio*100)}{args.adv_train_attack}" if args.adv_train_ratio>0 else ""
+    cache=os.path.join(tempfile.gettempdir(), f"ridr_cache_{cell}{suffix}")
     if not (os.path.exists(f"{cache}/train.npz") and os.path.exists(f"{cache}/test.npz")):
-        recompose_cache(mtask, cache, test_cache_root=args.test_cache_root)
+        recompose_cache(mtask, cache, test_cache_root=args.test_cache_root,
+                        adv_ratio=args.adv_train_ratio, adv_attack=args.adv_train_attack)
     env=dict(os.environ, CUDA_VISIBLE_DEVICES=str(args.gpu), PYTORCH_CUDA_ALLOC_CONF="expandable_segments:True")
     te_all, tr_all = [], []
     try:
