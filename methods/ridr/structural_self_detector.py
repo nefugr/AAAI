@@ -638,9 +638,15 @@ def build_or_load_cache(data_path, cache_path, rewrite_generator, extractor, max
 
 class ManifoldDataset(Dataset):
     """将缓存中的 numpy 数组封装为 PyTorch Dataset。"""
-    def __init__(self, data_dict, split_name="Train"):
+    def __init__(self, data_dict, split_name="Train", channels="both"):
         self.X_orig = data_dict["X_orig"].astype(np.float32)
         self.X_rew = data_dict["X_rew"].astype(np.float32)
+        # Ablation: keep only one dynamics channel (0=depth cross-layer, 1=time cross-token).
+        # Slices the cached [.,.,2] field, so channel ablations reuse the same cache.
+        if channels == "depth":
+            self.X_orig = self.X_orig[..., 0:1]; self.X_rew = self.X_rew[..., 0:1]
+        elif channels == "time":
+            self.X_orig = self.X_orig[..., 1:2]; self.X_rew = self.X_rew[..., 1:2]
         self.M_orig = data_dict["M_orig"].astype(np.float32)
         self.M_rew = data_dict["M_rew"].astype(np.float32)
         self.labels = data_dict["labels"].astype(np.int64)
@@ -1270,11 +1276,12 @@ def visualize_mechanism_heatmaps(model: nn.Module, dataset: Dataset, device: str
         ax_col[0].invert_yaxis() # 层数从下往上递增
         fig.colorbar(im1, ax=ax_col[0])
 
-        # 3b. 输入特征 2: Time Cosine Similarity
-        im2 = ax_col[1].imshow(x_input_vis[:, :, 1].T, cmap=cmap_input, aspect='auto', vmin=-1, vmax=1)
-        ax_col[1].set_title(f"Input: Time Sim ({lbl_str})")
-        ax_col[1].invert_yaxis()
-        fig.colorbar(im2, ax=ax_col[1])
+        # 3b. 输入特征 2: Time Cosine Similarity（单通道消融时缺失，跳过）
+        if x_input_vis.shape[2] > 1:
+            im2 = ax_col[1].imshow(x_input_vis[:, :, 1].T, cmap=cmap_input, aspect='auto', vmin=-1, vmax=1)
+            ax_col[1].set_title(f"Input: Time Sim ({lbl_str})")
+            ax_col[1].invert_yaxis()
+            fig.colorbar(im2, ax=ax_col[1])
 
         # 3c. 空间注意力机制图 [Time x Layer]
         # 这是解释 CNN 和 Pooling 机制的核心：模型看重哪些 Token 和哪些 Layer 的组合
@@ -1331,6 +1338,8 @@ def main():
     parser.add_argument("--rewrite_max_new_tokens", type=int, default=512, help="Rewrite generation budget. Default 512: shorter (256) asymmetrically truncates long-form domains (e.g. creative writing, AI mean ~475 tok) mid-sentence, corrupting the residual signal.")
     parser.add_argument("--map_max_tokens", type=int, default=512, help="Dynamics-grid token budget (DynamicsTensorExtractor). Default 512 to match --rewrite_max_new_tokens; keep the two equal when rebuilding caches.")
     parser.add_argument("--rewrite_do_sample", action="store_true")
+    parser.add_argument("--rewrite_temperature", type=float, default=0.8, help="Sampling temperature for the rewriter (only used with --rewrite_do_sample).")
+    parser.add_argument("--rewrite_top_p", type=float, default=0.95, help="Nucleus top-p for the rewriter (only used with --rewrite_do_sample).")
     parser.add_argument("--num_rewrites", type=int, default=1, help="Number of stochastic rewrites per text (K). K>1 averages the K aligned rewrite fields to reduce single-rewrite variance. Requires cache rebuild.")
     parser.add_argument("--rewrite_prompt_style", type=str, default="paraphrase", choices=["paraphrase", "neutral", "concise", "faithful"], help="Rewrite instruction style: paraphrase (default, legacy) or neutral (encyclopedic strong-normalization).")
     parser.add_argument("--rewrite_chat_template", action="store_true", help="Use the instruct chat template for the rewriter (recommended for instruct models like Qwen/Llama-3.1).")
@@ -1349,6 +1358,7 @@ def main():
     parser.add_argument("--disable_cross_attention", action="store_true", help="Ablation: Disable cross-attention alignment and use hard position alignment")
     parser.add_argument("--disable_rewrite", action="store_true", help="Ablation: Disable the dual-stream rewrite anchor and only use the original text dynamics")
     parser.add_argument("--disable_scalar_features", action="store_true", help="Ablation: Disable explicit diff_norm and local_dissim scalars")
+    parser.add_argument("--channels", type=str, default="both", choices=["both","depth","time"], help="Ablation: which dynamics channel(s) to keep (both / depth=cross-layer / time=cross-token).")
     parser.add_argument("--only_scalar_features", action="store_true", help="Ablation: ONLY use scalar features (discard 64-dim diff vector)")
     parser.add_argument("--seed", type=int, default=42, help="Global random seed (for multi-seed runs).")
     parser.add_argument("--grad_checkpoint", action="store_true", help="Gradient-checkpoint the encoder to cut peak memory (numerically exact for the CNN path).")
@@ -1372,6 +1382,7 @@ def main():
     if need_cache:
         # 仅在需要构建缓存时加载大模型，减少不必要的显存/启动开销。
         rewriter = RewriteGenerator(args.rewrite_model, device=device, max_new_tokens=args.rewrite_max_new_tokens, do_sample=args.rewrite_do_sample,
+                                    temperature=args.rewrite_temperature, top_p=args.rewrite_top_p,
                                     prompt_style=getattr(args, 'rewrite_prompt_style', 'paraphrase'),
                                     use_chat_template=getattr(args, 'rewrite_chat_template', False))
         extractor = DynamicsTensorExtractor(args.observer_model, device=device, map_max_tokens=args.map_max_tokens)
@@ -1383,9 +1394,9 @@ def main():
     tr_idx, val_idx = train_test_split(idx, test_size=0.15, stratify=train_data["labels"], random_state=42)
     # 注意这里 stratify 保证验证集类别比例与训练集一致。
 
-    train_ds = ManifoldDataset({k: v[tr_idx] for k, v in train_data.items()}, "Train")
-    val_ds = ManifoldDataset({k: v[val_idx] for k, v in train_data.items()}, "Val")
-    test_ds = ManifoldDataset(test_data, "Test")
+    train_ds = ManifoldDataset({k: v[tr_idx] for k, v in train_data.items()}, "Train", channels=args.channels)
+    val_ds = ManifoldDataset({k: v[val_idx] for k, v in train_data.items()}, "Val", channels=args.channels)
+    test_ds = ManifoldDataset(test_data, "Test", channels=args.channels)
 
     # 动态获取层数
     num_depth_layers = train_ds.X_orig.shape[2]
@@ -1460,7 +1471,7 @@ def main():
             )
 
         # 收敛后收尾：在全量训练数据（train+val）上闭式拟合 Fisher 判别方向与阈值。
-        full_train_ds = ManifoldDataset(train_data, "FullTrain")
+        full_train_ds = ManifoldDataset(train_data, "FullTrain", channels=args.channels)
         full_train_loader = DataLoader(full_train_ds, batch_size=args.batch_size, shuffle=False)
         finalize_discriminant(model, full_train_loader, device)
         torch.save(model.state_dict(), model_save_path)
@@ -1487,7 +1498,7 @@ def main():
         try:
             _ftl = full_train_loader
         except NameError:
-            _ftl = DataLoader(ManifoldDataset(train_data, "FullTrain"), batch_size=args.batch_size, shuffle=False)
+            _ftl = DataLoader(ManifoldDataset(train_data, "FullTrain", channels=args.channels), batch_size=args.batch_size, shuffle=False)
         train_eval = run_epoch(model, _ftl, None, device, args.lambda_fisher)
         np.savez(args.save_train_scores, scores=train_eval["scores"], labels=train_eval["labels"])
         print(f"[*] Saved train scores -> {args.save_train_scores}")

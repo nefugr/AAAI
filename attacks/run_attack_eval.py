@@ -18,7 +18,7 @@ sys.path.insert(0, f"{BENCH}/core")
 PY=sys.executable
 COMPATT=f"{BENCH}/data/composed_attack"; RAWCLEAN=f"{BENCH}/results/raw_scores"
 OUT=f"{BENCH}/results/attack"
-ZERO=["binoculars","fast_detect_gpt","lastde"]
+ZERO=["binoculars","fast_detect_gpt","lastde","dna"]
 
 def free_mem():
     o=subprocess.check_output(["nvidia-smi","--query-gpu=index,memory.free","--format=csv,noheader,nounits"]).decode()
@@ -57,11 +57,14 @@ def main():
     ap.add_argument("--min-mb", type=int, default=22000)
     ap.add_argument("--adv-ratio", type=float, default=0.10, help="adversarial training ratio for RIDR (RepreGuard/RoBERTa get it from the augmented composed_attack train.jsonl)")
     ap.add_argument("--adv-attack", default="character")
+    ap.add_argument("--methods", default="", help="comma list to restrict to (default = all in methods.json)")
     args=ap.parse_args()
     GPUS=[int(x) for x in args.gpus.split(",")]; MINMB=args.min_mb
     ADV_RATIO=args.adv_ratio; ADV_ATTACK=args.adv_attack
     attacks=args.attacks.split(","); tasks=args.tasks.split(",")
     reg={m["name"]:m for m in json.load(open(f"{BENCH}/configs/methods.json"))}
+    if args.methods:
+        keep=set(args.methods.split(",")); reg={k:v for k,v in reg.items() if k in keep}
     jobs=[]
     for atk in attacks:
         for task in tasks:

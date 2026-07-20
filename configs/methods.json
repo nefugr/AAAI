@@ -18,6 +18,12 @@
     "display": "LastDE++"
   },
   {
+    "name": "dna",
+    "kind": "zeroshot",
+    "calibrated": false,
+    "display": "DNA-DetectLLM"
+  },
+  {
     "name": "repreguard",
     "kind": "pertask",
     "calibrated": false,
@@ -37,5 +43,12 @@
     "calibrated": true,
     "cmd": "methods/ridr/run.py",
     "display": "RIDR"
+  },
+  {
+    "name": "l2r",
+    "kind": "pertask",
+    "calibrated": false,
+    "cmd": "methods/l2r/run.py",
+    "display": "L2R"
   }
 ]

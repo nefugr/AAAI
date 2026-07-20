@@ -32,6 +32,15 @@ def load_detector(method):
         from lastde_detector import LastDEDetector
         det=LastDEDetector(max_length=0)
         return lambda t: float(det.compute_score(t)["ai_score"])
+    if method=="dna":
+        # DNA-DetectLLM (NeurIPS 2025): observer/performer = falcon-7b / falcon-7b-instruct,
+        # ppl-vs-ideal-repair over entropy (eval.py's compute_score). Higher = AI.
+        os.environ.setdefault("HF_HUB_OFFLINE","1"); os.environ.setdefault("TRANSFORMERS_OFFLINE","1")
+        from dna_detectllm.detector import DetectLLM
+        det=DetectLLM(observer_name_or_path="tiiuae/falcon-7b",
+                      performer_name_or_path="tiiuae/falcon-7b-instruct",
+                      use_bfloat16=True, max_token_observed=512)
+        return lambda t: -float(det.compute_score(t)[0])       # ppl/entropy ratio: lower=AI -> negate
     raise ValueError(method)
 
 def main():

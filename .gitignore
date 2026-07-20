@@ -20,6 +20,17 @@ data/composed_attack/
 # 181M, duplicates the full text that already lives in data/splits, rebuilt on first run.
 results/raw_scores/*/_text_scores.jsonl
 
+# ---- L2R rewrite caches (regenerable via methods/l2r/l2r_rewrite.py) ----
+# The L2R-rewritten texts + text/attack pools; 120M+, rebuilt on GPU from the task pool.
+results/raw_scores/l2r/_rewrites.jsonl
+results/raw_scores/l2r/_rewrites/
+results/raw_scores/l2r/_text_pool.jsonl
+results/raw_scores/l2r/_attack_pool.jsonl
+
+# ---- ablation faithful caches (recomposed from data/caches/splits, seconds to rebuild) ----
+analysis/*/**/_faithful_cache/
+analysis/crosslingual/_ridr_cache/
+
 # ---- run logs / scratch ----
 *.log
 __pycache__/
