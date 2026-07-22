@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Generate all paper-ready tables (8 methods) -> results/tables/.
+"""Generate all paper-ready tables (9 methods) -> results/tables/.
 
   MAIN_TABLE.md      : detection AUC / TPR@5% / F1 per scenario type (5 settings + macro)
   ATTACK_TABLE.md    : attack-robustness AUC per attack (adversarial-training default)
@@ -18,7 +18,7 @@ from metrics import compute  # uniform metric protocol
 # order: ours first, then the rest; EXT = uses external detection-supervised training data
 METHODS=[("ridr","RIDR",False),("repreguard","RepreGuard",False),("roberta","RoBERTa",False),
          ("l2r","L2R",True),("dna","DNA-DetectLLM",False),
-         ("binoculars","Binoculars",False),("fast_detect_gpt","Fast-DetectGPT",False),("lastde","LastDE++",False)]
+         ("binoculars","Binoculars",False),("fast_detect_gpt","Fast-DetectGPT",False),("lastde","LastDE++",False),("hld","HLD",False)]
 MK=[m[0] for m in METHODS]; PRETTY={m[0]:m[1] for m in METHODS}; EXT={m[0] for m in METHODS if m[2]}
 SC=["within_domain","within_model","cross_model","cross_domain","single_source_ood"]
 SC_H=["Within-Dom","Within-Mod","Cross-Mod","Cross-Dom","SS-OOD","Macro"]
@@ -49,7 +49,7 @@ def main_table():
     def agg(m,metric,scen):
         v=[float(r[f"{m}_{metric}"]) for r in rows if r["scenario_type"]==scen]
         return st.mean(v) if v else None
-    out=["# Main detection benchmark (8 methods)\n",
+    out=["# Main detection benchmark (9 methods)\n",
          "AUC / TPR@5%FPR / F1 x100, macro over 5 scenario types. **bold**=best, <u>underline</u>=2nd.\n"]
     for metric,mh in [("auc","AUROC"),("tpr5","TPR@5%FPR"),("f1","F1")]:
         cols={m:[agg(m,metric,s) for s in SC] for m in MK}

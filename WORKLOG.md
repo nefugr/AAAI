@@ -3,6 +3,14 @@
 Chronological record of what was built/changed, so anyone (or a future agent) can see the
 state and decisions. Newest first.
 
+## HLD baseline integration
+- Added the vendored HLD implementation and benchmark wrapper, using half of each task's
+  train split to build class-conditional statistical/semantic stores and half to train the
+  classifier, following HLD's domain-experiment protocol.
+- Completed all 52 clean tasks and the 4 within-domain tasks under all 9 configured attacks.
+- Regenerated clean, attack, detailed, and length-analysis tables. HLD's clean balanced
+  result is 0.9042 AUC / 0.7578 TPR@5% / 0.8031 F1.
+
 ## Attack robustness subsystem (this phase)
 - Built `attacks/` — a self-contained attack-evaluation subsystem (see `attacks/README.md`).
 - **Attacks implemented**: `paraphrase` and `polish`, applied to the AI text via GPT
@@ -32,7 +40,8 @@ state and decisions. Newest first.
     own paper attribution).
 
 ## Benchmark state (see README.md / AGENTS.md)
-- 6 methods (RIDR, RepreGuard[adapter], RoBERTa, Binoculars, Fast-DetectGPT, LastDE++), 52
+- 9 methods (RIDR, L2R, RepreGuard[adapter], RoBERTa, HLD, DNA-DetectLLM, Binoculars,
+  Fast-DetectGPT, LastDE++), 52
   clean tasks, uniform metrics from raw per-sample scores.
 - Clean headline (44/52-balanced): RIDR 0.9789 / 0.9151 / 0.9344 — #1 on AUC / TPR@5% / F1.
 - RepreGuard uses the **adapter** implementation (batched scoring); the pristine upstream repo

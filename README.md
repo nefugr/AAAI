@@ -6,9 +6,10 @@ distribution shift**. It fixes the data, the tasks, the methods, and — crucial
 consistently across many transfer scenarios.
 
 Everything needed to run and reproduce lives inside this folder (`~3.6 GB`): cleaned data,
-frozen rewrites, structural caches, and the full code for all six methods. The only
+frozen rewrites, structural caches, and the full code for all nine methods. The only
 external dependency is the model *weights* (Llama-3-8B-Instruct, Falcon-7B(-Instruct),
-GPT-Neo-2.7B, roberta-base), which are multi-GB and referenced from the local HF cache.
+GPT-Neo-2.7B, roberta-base, all-MiniLM-L6-v2), which are multi-GB and referenced from the
+local HF cache.
 
 ---
 
@@ -27,7 +28,7 @@ produces a per-sample AI-likelihood score. The framework then computes three met
 Two F1 conventions are reported side by side:
 - **Protocol A** (headline): calibrated classifiers (RIDR, RoBERTa) use their train-calibrated
   operating point `τ=0.5`; score-based methods (RepreGuard, Binoculars, Fast-DetectGPT,
-  LastDE++) use `τ = argmax_t F1(train, score≥t)`.
+  LastDE++, DNA-DetectLLM, L2R, HLD) use `τ = argmax_t F1(train, score≥t)`.
 - **Protocol B**: *everyone* uses `τ = argmax_t F1(train, …)` (fully uniform).
 
 AUC and TPR@5% are threshold-free, so they never depend on this choice.
@@ -72,6 +73,9 @@ AUC and TPR@5% are threshold-free, so they never depend on this choice.
 | **RIDR** (ours) | trained, calibrated | Llama-3-8B-Instruct (rewrite + observer) | CNN encoder, d_model=96, response=128, seda=96, `train_steps=120`, lr=1e-4, wd=1e-3, λ_fisher=0.1, **3-seed ensemble** |
 | **RepreGuard** | trained | Llama-3-8B-Instruct (shared observer) | adapter impl, `ntrain=512`, `rep_token=0.1`, `max_length=0` (no truncation) |
 | **RoBERTa** | trained, calibrated | roberta-base | 5 epochs, lr=1e-6, max_length=512, val split + load-best-model |
+| **L2R** | trained | Llama-3-8B-Instruct | learned rewrite + RAIDAR comparison features + MLP |
+| **HLD** | trained | all-MiniLM-L6-v2 | statistical/semantic class stores + gradient-boosted classifier; 50/50 train split |
+| **DNA-DetectLLM** | zero-shot | Falcon-7B + Falcon-7B-Instruct | observer/performer distribution discrepancy, `max_token=512` |
 | **Fast-DetectGPT** | zero-shot | Falcon-7B + Falcon-7B-Instruct | analytic sampling discrepancy, no truncation |
 | **LastDE++** | zero-shot | GPT-Neo-2.7B | upstream `fastMDE` core, no truncation |
 | **Binoculars** | zero-shot | Falcon-7B + Falcon-7B-Instruct | perplexity / cross-entropy ratio, `max_token=512` |
@@ -99,7 +103,8 @@ detection_benchmark/
 │   ├── ridr/        (structural_self_detector.py + run.py)
 │   ├── repreguard/  (adapter/{run_repreguard.py, repreguard_detector.py, RepreGuard/repe} + run.py)
 │   ├── roberta/     (established/run_roberta.py + run.py)
-│   ├── binoculars/ fast_detect_gpt/ lastde/         (detector; run via zeroshot/score_all.py)
+│   ├── l2r/ hld/    (vendored implementation + per-task wrapper)
+│   ├── binoculars/ fast_detect_gpt/ lastde/ dna/    (detector; run via zeroshot/score_all.py)
 │   └── zeroshot/score_all.py                        # scores all zero-shot texts once
 ├── core/
 │   ├── metrics.py         # THE uniform metric (AUC, TPR@5%, F1@train-threshold, A & B)
@@ -152,11 +157,14 @@ its `data/composed/<cell>/` from `data/splits/`, and re-run. It joins the per-ce
 | # | Method | AUC | TPR@5% | F1 (A) | F1 (B) |
 |---|---|---|---|---|---|
 | 1 | **RIDR (ours)** | **0.9789** | **0.9151** | **0.9344** | **0.9359** |
-| 2 | RepreGuard | 0.9666 | 0.8513 | 0.8669 | 0.8669 |
-| 3 | RoBERTa | 0.9233 | 0.8089 | 0.7554 | 0.7733 |
-| 4 | LastDE++ | 0.8677 | 0.5421 | 0.7795 | 0.7795 |
-| 5 | Fast-DetectGPT | 0.8455 | 0.5561 | 0.7399 | 0.7399 |
-| 6 | Binoculars | 0.8448 | 0.5772 | 0.7364 | 0.7364 |
+| 2 | L2R | 0.9741 | 0.8919 | 0.9141 | 0.9141 |
+| 3 | RepreGuard | 0.9666 | 0.8513 | 0.8669 | 0.8669 |
+| 4 | RoBERTa | 0.9233 | 0.8089 | 0.7554 | 0.7733 |
+| 5 | HLD | 0.9042 | 0.7578 | 0.8031 | 0.8031 |
+| 6 | LastDE++ | 0.8677 | 0.5421 | 0.7795 | 0.7795 |
+| 7 | DNA-DetectLLM | 0.8672 | 0.6250 | 0.7610 | 0.7610 |
+| 8 | Fast-DetectGPT | 0.8455 | 0.5561 | 0.7399 | 0.7399 |
+| 9 | Binoculars | 0.8448 | 0.5772 | 0.7364 | 0.7364 |
 
 RIDR is #1 on all three metrics; its lead is largest on the deployment F1 (train-threshold),
 where score-based methods' thresholds transfer poorly under shift. Full detail in

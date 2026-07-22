@@ -50,5 +50,12 @@
     "calibrated": false,
     "cmd": "methods/l2r/run.py",
     "display": "L2R"
+  },
+  {
+    "name": "hld",
+    "kind": "pertask",
+    "calibrated": false,
+    "cmd": "methods/hld/run.py",
+    "display": "HLD"
   }
 ]

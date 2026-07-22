@@ -34,7 +34,7 @@ def main():
             except Exception as e: print(f"  metric err {m}/{c}: {e}")
     # per-cell CSV
     with open(f"{TABLES}/per_cell_metrics.csv","w",newline="") as f:
-        w=csv.writer(f); head=["cell","scenario_type"]
+        w=csv.writer(f, lineterminator="\n"); head=["cell","scenario_type"]
         for m in methods: head+=[f"{m}_auc",f"{m}_tpr5",f"{m}_f1"]
         w.writerow(head)
         for c in cells:

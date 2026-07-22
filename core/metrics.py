@@ -13,7 +13,7 @@ metrics are computed HERE from those raw scores, so every method is scored ident
                                        classifiers whose 0.5 is the train-calibrated point]
 
 No test labels are ever used to pick a threshold -> no test leakage, identical protocol
-across RIDR / RepreGuard / RoBERTa / Binoculars / Fast-DetectGPT / LastDE++.
+across all registered detectors.
 """
 from __future__ import annotations
 import numpy as np

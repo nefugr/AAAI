@@ -4,8 +4,9 @@ This file tells an automated agent how to work in `detection_benchmark/` without
 its guarantees. Read it before changing code, adding a method, or launching runs.
 
 ## What this project is
-A self-contained benchmark comparing 6 machine-generated-text detectors (RIDR, RepreGuard,
-RoBERTa, Binoculars, Fast-DetectGPT, LastDE++) across 52 transfer tasks under a **single
+A self-contained benchmark comparing 9 machine-generated-text detectors (RIDR, L2R,
+RepreGuard, RoBERTa, HLD, DNA-DetectLLM, Binoculars, Fast-DetectGPT, LastDE++) across 52
+transfer tasks under a **single
 uniform metric protocol**. See `README.md` for the full picture. The headline result is
 RIDR #1 on AUC / TPR@5% / F1.
 
@@ -67,7 +68,11 @@ scored in one pass by `methods/zeroshot/score_all.py` (scores are position-indep
   holds the rep-reading `repe` library). `ntrain=512`, `rep_token=0.1`, `max_length=0`. The
   adapter already saves `repreguard_{,train_}predictions.jsonl`.
 - `methods/roberta/` — wraps `established/run_roberta.py` (val split + best-model).
-- `methods/{binoculars,fast_detect_gpt,lastde}/` — faithful detector classes, driven by
+- `methods/l2r/` — trains the vendored Learning to Rewrite pipeline and converts its
+  rewrite-comparison features to benchmark scores.
+- `methods/hld/` — builds class-conditional statistical and semantic stores on half of the
+  task train split, then fits HLD's gradient-boosted classifier on the other half.
+- `methods/{binoculars,fast_detect_gpt,lastde,dna}/` — faithful detector classes, driven by
   `methods/zeroshot/score_all.py`.
 
 ## Before you finish a change

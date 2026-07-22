@@ -1,4 +1,4 @@
-# Main detection benchmark (8 methods)
+# Main detection benchmark (9 methods)
 
 AUC / TPR@5%FPR / F1 x100, macro over 5 scenario types. **bold**=best, <u>underline</u>=2nd.
 
@@ -15,12 +15,13 @@ AUC / TPR@5%FPR / F1 x100, macro over 5 scenario types. **bold**=best, <u>underl
 | Binoculars | 84.6 | 84.8 | 84.8 | 84.6 | 83.7 | 84.5 |
 | Fast-DetectGPT | 84.8 | 84.7 | 84.7 | 84.8 | 83.7 | 84.5 |
 | LastDE++ | 86.9 | 86.9 | 86.9 | 86.9 | 86.3 | 86.8 |
+| HLD | 99.7 | 99.3 | 98.2 | 88.2 | 66.7 | 90.4 |
 
 ### TPR@5%FPR
 
 | Method | Within-Dom | Within-Mod | Cross-Mod | Cross-Dom | SS-OOD | Macro |
 |---|---|---|---|---|---|---|
-| RIDR | <u>99.3</u> | <u>97.5</u> | <u>95.0</u> | **87.4** | 78.2 | **91.5** |
+| RIDR | 99.3 | 97.5 | <u>95.0</u> | **87.4** | 78.2 | **91.5** |
 | RepreGuard | 99.1 | 84.3 | 81.1 | 82.6 | <u>78.5</u> | 85.1 |
 | RoBERTa | **99.8** | **99.6** | **99.4** | <u>86.0</u> | 19.7 | 80.9 |
 | L2R | 93.2 | 93.0 | 88.7 | 85.8 | **85.4** | <u>89.2</u> |
@@ -28,16 +29,18 @@ AUC / TPR@5%FPR / F1 x100, macro over 5 scenario types. **bold**=best, <u>underl
 | Binoculars | 58.1 | 57.8 | 57.8 | 58.1 | 56.8 | 57.7 |
 | Fast-DetectGPT | 56.1 | 55.4 | 55.4 | 56.1 | 54.9 | 55.6 |
 | LastDE++ | 55.1 | 53.6 | 53.6 | 55.1 | 53.7 | 54.2 |
+| HLD | <u>99.6</u> | <u>97.7</u> | 91.5 | 69.6 | 20.6 | 75.8 |
 
 ### F1
 
 | Method | Within-Dom | Within-Mod | Cross-Mod | Cross-Dom | SS-OOD | Macro |
 |---|---|---|---|---|---|---|
-| RIDR | <u>98.2</u> | <u>96.7</u> | <u>93.4</u> | **90.7** | <u>88.2</u> | **93.4** |
+| RIDR | 98.2 | 96.7 | <u>93.4</u> | **90.7** | <u>88.2</u> | **93.4** |
 | RepreGuard | 97.6 | 88.3 | 87.5 | 83.1 | 76.9 | 86.7 |
-| RoBERTa | **98.5** | **98.8** | **97.2** | 83.2 | 0.0 | 75.5 |
+| RoBERTa | <u>98.5</u> | **98.8** | **97.2** | 83.2 | 0.0 | 75.5 |
 | L2R | 94.6 | 94.0 | 90.8 | <u>88.8</u> | **88.8** | <u>91.4</u> |
 | DNA-DetectLLM | 80.1 | 81.9 | 72.2 | 78.6 | 67.7 | 76.1 |
 | Binoculars | 77.7 | 79.6 | 70.5 | 75.6 | 64.7 | 73.6 |
 | Fast-DetectGPT | 78.0 | 79.1 | 72.4 | 75.1 | 65.4 | 74.0 |
 | LastDE++ | 79.8 | 80.2 | 76.9 | 78.7 | 74.2 | 78.0 |
+| HLD | **99.4** | <u>96.8</u> | 92.1 | 75.4 | 37.9 | 80.3 |
