@@ -6,10 +6,10 @@ distribution shift**. It fixes the data, the tasks, the methods, and — crucial
 consistently across many transfer scenarios.
 
 Everything needed to run and reproduce lives inside this folder (`~3.6 GB`): cleaned data,
-frozen rewrites, structural caches, and the full code for all nine methods. The only
+frozen rewrites, structural caches, and the full code for all ten methods. The only
 external dependency is the model *weights* (Llama-3-8B-Instruct, Falcon-7B(-Instruct),
-GPT-Neo-2.7B, roberta-base, all-MiniLM-L6-v2), which are multi-GB and referenced from the
-local HF cache.
+GPT-Neo-2.7B, roberta-base, all-MiniLM-L6-v2, and the ImBD LoRA), which are referenced
+from the local HF cache or the gitignored `models/` directory.
 
 ---
 
@@ -28,7 +28,7 @@ produces a per-sample AI-likelihood score. The framework then computes three met
 Two F1 conventions are reported side by side:
 - **Protocol A** (headline): calibrated classifiers (RIDR, RoBERTa) use their train-calibrated
   operating point `τ=0.5`; score-based methods (RepreGuard, Binoculars, Fast-DetectGPT,
-  LastDE++, DNA-DetectLLM, L2R, HLD) use `τ = argmax_t F1(train, score≥t)`.
+  LastDE++, DNA-DetectLLM, ImBD, L2R, HLD) use `τ = argmax_t F1(train, score≥t)`.
 - **Protocol B**: *everyone* uses `τ = argmax_t F1(train, …)` (fully uniform).
 
 AUC and TPR@5% are threshold-free, so they never depend on this choice.
@@ -76,6 +76,7 @@ AUC and TPR@5% are threshold-free, so they never depend on this choice.
 | **L2R** | trained | Llama-3-8B-Instruct | learned rewrite + RAIDAR comparison features + MLP |
 | **HLD** | trained | all-MiniLM-L6-v2 | statistical/semantic class stores + gradient-boosted classifier; 50/50 train split |
 | **DNA-DetectLLM** | zero-shot | Falcon-7B + Falcon-7B-Instruct | observer/performer distribution discrepancy, `max_token=512` |
+| **ImBD** | zero-shot | GPT-Neo-2.7B + official ImBD LoRA | Style Preference Optimization discrepancy, max length 2048 |
 | **Fast-DetectGPT** | zero-shot | Falcon-7B + Falcon-7B-Instruct | analytic sampling discrepancy, no truncation |
 | **LastDE++** | zero-shot | GPT-Neo-2.7B | upstream `fastMDE` core, no truncation |
 | **Binoculars** | zero-shot | Falcon-7B + Falcon-7B-Instruct | perplexity / cross-entropy ratio, `max_token=512` |
@@ -104,6 +105,7 @@ detection_benchmark/
 │   ├── repreguard/  (adapter/{run_repreguard.py, repreguard_detector.py, RepreGuard/repe} + run.py)
 │   ├── roberta/     (established/run_roberta.py + run.py)
 │   ├── l2r/ hld/    (vendored implementation + per-task wrapper)
+│   ├── imbd/        (vendored SPO core + clean/attack scorers)
 │   ├── binoculars/ fast_detect_gpt/ lastde/ dna/    (detector; run via zeroshot/score_all.py)
 │   └── zeroshot/score_all.py                        # scores all zero-shot texts once
 ├── core/
@@ -159,12 +161,13 @@ its `data/composed/<cell>/` from `data/splits/`, and re-run. It joins the per-ce
 | 1 | **RIDR (ours)** | **0.9789** | **0.9151** | **0.9344** | **0.9359** |
 | 2 | L2R | 0.9741 | 0.8919 | 0.9141 | 0.9141 |
 | 3 | RepreGuard | 0.9666 | 0.8513 | 0.8669 | 0.8669 |
-| 4 | RoBERTa | 0.9233 | 0.8089 | 0.7554 | 0.7733 |
-| 5 | HLD | 0.9042 | 0.7578 | 0.8031 | 0.8031 |
-| 6 | LastDE++ | 0.8677 | 0.5421 | 0.7795 | 0.7795 |
-| 7 | DNA-DetectLLM | 0.8672 | 0.6250 | 0.7610 | 0.7610 |
-| 8 | Fast-DetectGPT | 0.8455 | 0.5561 | 0.7399 | 0.7399 |
-| 9 | Binoculars | 0.8448 | 0.5772 | 0.7364 | 0.7364 |
+| 4 | ImBD | 0.9447 | 0.7520 | 0.8485 | 0.8485 |
+| 5 | RoBERTa | 0.9233 | 0.8089 | 0.7554 | 0.7733 |
+| 6 | HLD | 0.9042 | 0.7578 | 0.8031 | 0.8031 |
+| 7 | LastDE++ | 0.8677 | 0.5421 | 0.7795 | 0.7795 |
+| 8 | DNA-DetectLLM | 0.8672 | 0.6250 | 0.7610 | 0.7610 |
+| 9 | Fast-DetectGPT | 0.8455 | 0.5561 | 0.7399 | 0.7399 |
+| 10 | Binoculars | 0.8448 | 0.5772 | 0.7364 | 0.7364 |
 
 RIDR is #1 on all three metrics; its lead is largest on the deployment F1 (train-threshold),
 where score-based methods' thresholds transfer poorly under shift. Full detail in
@@ -181,3 +184,5 @@ where score-based methods' thresholds transfer poorly under shift. Full detail i
   {42, 123, 456}; RepreGuard uses seed 2025; RoBERTa uses seed 42.
 - **Model weights** (external, not vendored): edit the `DEFAULT_*_MODEL` constants in the
   zero-shot detectors and the `--observer`/`--model` defaults if your model paths differ.
+  ImBD reads `IMBD_BASE_MODEL` and `IMBD_ADAPTER`; its official adapter belongs under
+  `models/ImBD-inference/` by default.

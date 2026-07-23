@@ -15,7 +15,7 @@ import os, json, numpy as np
 from sklearn.metrics import roc_auc_score, roc_curve, f1_score, precision_recall_curve
 HERE=os.path.dirname(os.path.abspath(__file__)); BENCH=os.path.dirname(HERE)
 TASKS=["within_domain_arxiv","within_domain_xsum","within_domain_writing","within_domain_yelp_review"]
-METHODS=[("ridr","RIDR"),("repreguard","RepreGuard"),("l2r","L2R"),("fast_detect_gpt","Fast-DetectGPT"),("hld","HLD")]
+METHODS=[("ridr","RIDR"),("repreguard","RepreGuard"),("l2r","L2R"),("fast_detect_gpt","Fast-DetectGPT"),("hld","HLD"),("imbd","ImBD")]
 BINS=[(0,150,"<150"),(150,225,"150-225"),(225,325,"225-325"),(325,10**9,">325")]
 
 def sample_texts(task):

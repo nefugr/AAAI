@@ -4,6 +4,9 @@ attacks/.env
 *.pem
 *.key
 
+# ---- external model weights ----
+models/
+
 # ---- derived structural caches ----
 # Regenerable on GPU (attacks/build_ridr_attack_caches.py, methods/ridr/run.py). 7.4G total,
 # and 16 of these blow past GitHub's hard 100MB/file limit.
@@ -18,7 +21,8 @@ data/composed_attack/
 
 # ---- per-text score cache for the zero-shot detectors ----
 # 181M, duplicates the full text that already lives in data/splits, rebuilt on first run.
-results/raw_scores/*/_text_scores.jsonl
+results/raw_scores/*/_text_scores*.jsonl
+results/attack/*/*/_text_scores.jsonl
 
 # ---- L2R rewrite caches (regenerable via methods/l2r/l2r_rewrite.py) ----
 # The L2R-rewritten texts + text/attack pools; 120M+, rebuilt on GPU from the task pool.

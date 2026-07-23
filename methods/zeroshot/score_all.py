@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Unified zero-shot scorer (Binoculars / Fast-DetectGPT / LastDE++).
+"""Unified zero-shot scorer (Binoculars / Fast-DetectGPT / LastDE++ / DNA / ImBD).
 
 Zero-shot scores are position-independent, so we score every UNIQUE text across all base
 splits ONCE (both train and test, both human `original` and AI `rewritten`), cache
@@ -10,9 +10,9 @@ Reuses the FAITHFUL detector classes (verified equal to the upstream originals):
   - Fast-DetectGPT: baselines/fast_detect_gpt (analytic discrepancy, no truncation)
   - LastDE++    : baselines/lastde (upstream fastMDE core, no truncation)
 
-Usage: python score_all.py --method {binoculars|fast_detect_gpt|lastde} --gpu G
+Usage: python score_all.py --method NAME --gpu G [--num-shards N --shard-index I]
 """
-import os, sys, json, argparse, hashlib, time
+import os, sys, json, argparse, hashlib, time, glob
 BENCH=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 BL=f"{BENCH}/methods"
 DATA=f"{BENCH}/data/splits"; TASKS=f"{BENCH}/tasks"; RAW=f"{BENCH}/results/raw_scores"
@@ -41,17 +41,26 @@ def load_detector(method):
                       performer_name_or_path="tiiuae/falcon-7b-instruct",
                       use_bfloat16=True, max_token_observed=512)
         return lambda t: -float(det.compute_score(t)[0])       # ppl/entropy ratio: lower=AI -> negate
+    if method=="imbd":
+        os.environ.setdefault("HF_HUB_OFFLINE", "1")
+        os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
+        from imbd_detector import ImBDDetector
+        det=ImBDDetector()
+        return lambda t: float(det.compute_score(t))            # upstream criterion: higher=AI
     raise ValueError(method)
 
 def main():
     ap=argparse.ArgumentParser()
     ap.add_argument("--method", required=True)
     ap.add_argument("--gpu", default="0")
+    ap.add_argument("--num-shards", type=int, default=1)
+    ap.add_argument("--shard-index", type=int, default=0)
     args=ap.parse_args()
     os.environ["CUDA_VISIBLE_DEVICES"]=str(args.gpu)
     os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF","expandable_segments:True")
     m=args.method
-    cache_path=f"{RAW}/{m}/_text_scores.jsonl"; os.makedirs(f"{RAW}/{m}",exist_ok=True)
+    base_cache=f"{RAW}/{m}/_text_scores.jsonl"; os.makedirs(f"{RAW}/{m}",exist_ok=True)
+    cache_path=(base_cache if args.num_shards==1 else f"{RAW}/{m}/_text_scores.shard{args.shard_index}.jsonl")
     # 1. gather unique texts across all base splits (train+test, original+rewritten)
     texts={}
     for split in sorted(os.listdir(DATA)):
@@ -65,11 +74,16 @@ def main():
                     if t: texts[t]=None
     print(f"[{m}] {len(texts)} unique texts to score",flush=True)
     # resume from cache
-    if os.path.exists(cache_path):
-        for l in open(cache_path):
-            d=json.loads(l);
+    cache_files=[base_cache]+sorted(glob.glob(f"{RAW}/{m}/_text_scores.shard*.jsonl"))
+    for existing_cache in cache_files:
+        if not os.path.exists(existing_cache): continue
+        for l in open(existing_cache):
+            d=json.loads(l)
             if d["text"] in texts: texts[d["text"]]=d["score"]
     todo=[t for t,s in texts.items() if s is None]
+    if args.num_shards > 1:
+        if not 0 <= args.shard_index < args.num_shards: raise ValueError("invalid shard index")
+        todo=[t for t in todo if int(hashlib.sha1(t.encode()).hexdigest(),16) % args.num_shards == args.shard_index]
     print(f"[{m}] {len(todo)} remaining (cache had {len(texts)-len(todo)})",flush=True)
     score=load_detector(m)
     t0=time.time()
@@ -81,6 +95,9 @@ def main():
             cf.write(json.dumps({"text":t,"score":s},ensure_ascii=False)+"\n")
             if (i+1)%500==0:
                 cf.flush(); print(f"[{m}] {i+1}/{len(todo)} ({time.time()-t0:.0f}s)",flush=True)
+    if args.num_shards > 1:
+        print(f"[ZS_SHARD_DONE {m} {args.shard_index}/{args.num_shards}]",flush=True)
+        return
     # 2. emit per-task train/test scores
     ntask=0
     for cell in sorted(os.listdir(TASKS)):

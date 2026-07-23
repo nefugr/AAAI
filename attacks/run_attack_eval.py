@@ -2,14 +2,14 @@
 """Run all methods on attack tasks and write per-sample scores to results/attack/.
 
 For each (attack, base_task): the attack task = CLEAN train + ATTACKED test.
-  - zero-shot (binoculars/fast/lastde): reuse the clean train scores (identical texts) from
+  - zero-shot methods: reuse the clean train scores (identical texts) from
     results/raw_scores/<m>/<task>/train_scores.jsonl, and score the ATTACKED test texts.
   - repreguard / roberta: call the method wrapper on data/composed_attack/<attack>/<task>
     (trains/calibrates on clean train, evaluates on attacked test text) — no change needed.
   - ridr: recompose train from clean caches + test from data/caches_attack/<attack> and run.
 
 Output: results/attack/<attack>/<method>/<task>/{train,test}_scores.jsonl (uniform format).
-Idempotent. GPU-pool for the heavy methods; zero-shot scored on one GPU per method.
+Idempotent. GPU-pool for the heavy methods; registered batch attack scorers load once per attack.
 Usage: python attacks/run_attack_eval.py --attacks paraphrase,polish --tasks within_domain_arxiv,... [--gpus ...]
 """
 import os, sys, json, argparse, subprocess, time, threading, glob
@@ -18,7 +18,7 @@ sys.path.insert(0, f"{BENCH}/core")
 PY=sys.executable
 COMPATT=f"{BENCH}/data/composed_attack"; RAWCLEAN=f"{BENCH}/results/raw_scores"
 OUT=f"{BENCH}/results/attack"
-ZERO=["binoculars","fast_detect_gpt","lastde","dna"]
+ZERO=["binoculars","fast_detect_gpt","lastde","dna","imbd"]
 
 def free_mem():
     o=subprocess.check_output(["nvidia-smi","--query-gpu=index,memory.free","--format=csv,noheader,nounits"]).decode()
@@ -49,6 +49,15 @@ def wrapper_scores(method, attack, task, gpu, adv_ratio=0.10, adv_attack="charac
     subprocess.run(cmd)
     return os.path.exists(f"{od}/test_scores.jsonl")
 
+def batch_attack_scores(method, spec, attack, tasks, gpu):
+    """Run a registered scorer that loads once and emits every task for one attack."""
+    cmd=[PY, f"{BENCH}/{spec['attack_cmd']}", "--attack", attack,
+         "--tasks", ",".join(tasks), "--gpu", str(gpu)]
+    subprocess.run(cmd)
+    return all(os.path.exists(f"{OUT}/{attack}/{method}/{task}/train_scores.jsonl") and
+               os.path.exists(f"{OUT}/{attack}/{method}/{task}/test_scores.jsonl")
+               for task in tasks)
+
 def main():
     ap=argparse.ArgumentParser()
     ap.add_argument("--attacks", required=True)
@@ -67,8 +76,14 @@ def main():
         keep=set(args.methods.split(",")); reg={k:v for k,v in reg.items() if k in keep}
     jobs=[]
     for atk in attacks:
-        for task in tasks:
-            for m in reg:
+        for m,spec in reg.items():
+            if spec.get("attack_cmd"):
+                if any(not (os.path.exists(f"{OUT}/{atk}/{m}/{task}/test_scores.jsonl") and
+                            os.path.exists(f"{OUT}/{atk}/{m}/{task}/train_scores.jsonl"))
+                       for task in tasks):
+                    jobs.append((m, atk, "__all__"))
+                continue
+            for task in tasks:
                 od=f"{OUT}/{atk}/{m}/{task}"
                 if os.path.exists(f"{od}/test_scores.jsonl") and os.path.exists(f"{od}/train_scores.jsonl"): continue
                 jobs.append((m, atk, task))
@@ -76,7 +91,10 @@ def main():
     busy={};cool={};lock=threading.Lock();done=[0];fails=[]
     def wrap(job,g):
         m,atk,task=job; ok=False; t0=time.time()
-        try: ok = zeroshot_scores(m,atk,task,g) if m in ZERO else wrapper_scores(m,atk,task,g,ADV_RATIO,ADV_ATTACK)
+        try:
+            if task=="__all__": ok=batch_attack_scores(m,reg[m],atk,tasks,g)
+            elif m in ZERO: ok=zeroshot_scores(m,atk,task,g)
+            else: ok=wrapper_scores(m,atk,task,g,ADV_RATIO,ADV_ATTACK)
         except Exception as e: print(f"  EXC {m} {atk} {task}: {e}",flush=True)
         with lock:
             busy[g]=False

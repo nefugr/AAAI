@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Master attack pipeline: build attack tasks, build RIDR attack caches, run all 6 methods on
+# Master attack pipeline: build attack tasks, build RIDR attack caches, run all methods on
 # the attack tasks, aggregate the robustness table. (Attack data must already be generated.)
 set -e
 BENCH="$(cd "$(dirname "$0")/.." && pwd)"
@@ -19,7 +19,7 @@ for a in $ATTACKS; do
   $PY attacks/build_ridr_attack_caches.py --attack $a --gpus "$GPUS" --min-mb 22000
 done
 
-echo "[master] run attack eval (6 methods x tasks x attacks)"
+echo "[master] run attack eval (all registered methods x tasks x attacks)"
 $PY attacks/run_attack_eval.py --attacks paraphrase,polish --tasks "$TASKS" --gpus "$GPUS" --min-mb 22000
 
 echo "[master] aggregate"

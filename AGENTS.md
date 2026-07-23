@@ -4,8 +4,8 @@ This file tells an automated agent how to work in `detection_benchmark/` without
 its guarantees. Read it before changing code, adding a method, or launching runs.
 
 ## What this project is
-A self-contained benchmark comparing 9 machine-generated-text detectors (RIDR, L2R,
-RepreGuard, RoBERTa, HLD, DNA-DetectLLM, Binoculars, Fast-DetectGPT, LastDE++) across 52
+A self-contained benchmark comparing 10 machine-generated-text detectors (RIDR, L2R,
+RepreGuard, RoBERTa, HLD, ImBD, DNA-DetectLLM, Binoculars, Fast-DetectGPT, LastDE++) across 52
 transfer tasks under a **single
 uniform metric protocol**. See `README.md` for the full picture. The headline result is
 RIDR #1 on AUC / TPR@5% / F1.
@@ -72,6 +72,9 @@ scored in one pass by `methods/zeroshot/score_all.py` (scores are position-indep
   rewrite-comparison features to benchmark scores.
 - `methods/hld/` — builds class-conditional statistical and semantic stores on half of the
   task train split, then fits HLD's gradient-boosted classifier on the other half.
+- `methods/imbd/` — uses the vendored upstream SPO discrepancy with the official ImBD LoRA.
+  Clean texts are scored once through `zeroshot/score_all.py`; `score_attack.py` loads once
+  per attack and emits all four attack tasks.
 - `methods/{binoculars,fast_detect_gpt,lastde,dna}/` — faithful detector classes, driven by
   `methods/zeroshot/score_all.py`.
 

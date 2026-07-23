@@ -3,6 +3,16 @@
 Chronological record of what was built/changed, so anyone (or a future agent) can see the
 state and decisions. Newest first.
 
+## ImBD baseline integration
+- Vendored the upstream Style Preference Optimization discrepancy and added a thin wrapper
+  around the official `xyzhu1225/ImBD-inference` LoRA on GPT-Neo-2.7B. Model weights stay
+  external and are selected through `IMBD_BASE_MODEL` and `IMBD_ADAPTER`.
+- Added resumable deterministic clean-text sharding and a registered batch attack scorer
+  that loads ImBD once per attack. Completed all 52 clean tasks and 9 attacks x 4
+  within-domain tasks on remote GPUs 2-7, with no failed cells or non-finite scores.
+- Regenerated clean, attack, detailed, and length-analysis tables. ImBD clean balanced
+  result: 0.9447 AUC / 0.7520 TPR@5% / 0.8485 F1.
+
 ## HLD baseline integration
 - Added the vendored HLD implementation and benchmark wrapper, using half of each task's
   train split to build class-conditional statistical/semantic stores and half to train the
@@ -40,8 +50,8 @@ state and decisions. Newest first.
     own paper attribution).
 
 ## Benchmark state (see README.md / AGENTS.md)
-- 9 methods (RIDR, L2R, RepreGuard[adapter], RoBERTa, HLD, DNA-DetectLLM, Binoculars,
-  Fast-DetectGPT, LastDE++), 52
+- 10 methods (RIDR, L2R, RepreGuard[adapter], ImBD, RoBERTa, HLD, DNA-DetectLLM,
+  Binoculars, Fast-DetectGPT, LastDE++), 52
   clean tasks, uniform metrics from raw per-sample scores.
 - Clean headline (44/52-balanced): RIDR 0.9789 / 0.9151 / 0.9344 — #1 on AUC / TPR@5% / F1.
 - RepreGuard uses the **adapter** implementation (batched scoring); the pristine upstream repo

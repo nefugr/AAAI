@@ -7,6 +7,7 @@ Metrics computed uniformly from raw scores. F1 protocols: A = calibrated methods
 | RIDR | 0.9789 | 0.9151 | 0.9344 | 0.9359 |
 | L2R | 0.9741 | 0.8919 | 0.9141 | 0.9141 |
 | RepreGuard | 0.9666 | 0.8513 | 0.8669 | 0.8669 |
+| ImBD | 0.9447 | 0.7520 | 0.8485 | 0.8485 |
 | RoBERTa | 0.9233 | 0.8089 | 0.7554 | 0.7733 |
 | HLD | 0.9042 | 0.7578 | 0.8031 | 0.8031 |
 | LastDE++ | 0.8677 | 0.5421 | 0.7795 | 0.7795 |

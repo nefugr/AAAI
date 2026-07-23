@@ -57,5 +57,12 @@
     "calibrated": false,
     "cmd": "methods/hld/run.py",
     "display": "HLD"
+  },
+  {
+    "name": "imbd",
+    "kind": "zeroshot",
+    "calibrated": false,
+    "display": "ImBD",
+    "attack_cmd": "methods/imbd/score_attack.py"
   }
 ]

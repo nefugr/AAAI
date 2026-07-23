@@ -3,21 +3,21 @@
 Evaluates every detector under attack. **Threat model:** each detector is trained with
 surface-perturbation adversarial augmentation, then evaluated on attacked test text. Only the
 AI side is attacked — the human `original` is left untouched, so a robust detector must still
-flag the attacked AI. Self-contained; reuses the 6 methods and the uniform metric protocol of
+flag the attacked AI. Self-contained; reuses all 10 methods and the uniform metric protocol of
 the main benchmark.
 
 ## Protocol
 
 - **Train**: clean train pairs **+ 10% `character`-perturbation adversarial augmentation**
-  (labels unchanged — a typo'd AI pair is still AI). This is the default for all three trainable
-  detectors (RIDR, RepreGuard, RoBERTa). Only `character` is ever seen at training time, so
+  (labels unchanged — a typo'd AI pair is still AI). This is the default for the trainable
+  detectors. Only `character` is ever seen at training time, so
   every other attack column is an **unseen-attack generalization** test.
 - **Test**: the AI side is attacked with one of the 9 attacks below; the human side is clean.
 - **Base tasks**: the 4 `within_domain` tasks (arxiv / xsum / writing / yelp_review).
-  9 attacks × 6 methods × 4 tasks = 216 cells.
+  9 attacks × 10 methods × 4 tasks = 360 cells.
 - **Metrics**: the uniform protocol (AUC / TPR@5%FPR / F1@train-threshold). The F1 threshold is
   fit on train and applied to the attacked test — the realistic deployment question.
-- **Zero-shot detectors** (Binoculars / Fast-DetectGPT / LastDE++) have no training stage, so
+- **Zero-shot detectors** (Binoculars / Fast-DetectGPT / LastDE++ / DNA-DetectLLM / ImBD) have no training stage, so
   adversarial augmentation does not apply; they are reported as-is.
 
 ## Attacks (fidelity documented)
@@ -77,7 +77,7 @@ attacks/
 ├── attack_prompt.py            # prompt_few_shot | prompt_ICO (GPT ICL)
 ├── build_attack_tasks.py       # compose tasks: train = clean + adv aug, test = attacked
 ├── build_ridr_attack_caches.py # RIDR structural caches on attacked text (--part test|train)
-├── run_attack_eval.py          # run 6 methods, adversarial training default -> results/attack/
+├── run_attack_eval.py          # run all registered methods -> results/attack/
 ├── _zeroshot_attack_worker.py  # isolated zero-shot scorer
 └── aggregate_attacks.py        # robustness table
 ```
